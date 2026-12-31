@@ -1,0 +1,32 @@
+# Histórico e decisões
+
+## 30/12/2026
+
+- Primeira versão do telão, como demonstração, com as telas de abertura, jogo, comemoração de gol, tabela e artilheiros.
+
+## 31/12/2026
+
+**Separação total do outro app.** O placar não conhece sorteio, planilha nem app de marcação: só recebe sinais. Times, jogos, duração e pontuação deixaram de ser fixos no código. Assim, qualquer formato de noite funciona sem mexer no telão.
+
+**Firebase direto, sem API própria.** O telão recebe cada mudança na hora, volta do ponto certo se cair, e não há servidor para manter. Uma API pode entrar na frente depois, se for preciso validar regras.
+
+**O banco guarda a situação atual, não uma fila de eventos.** Placar, tabela e artilharia são sempre calculados da lista de gols. Cada gol tem um ID, então reenviar não duplica e desfazer é apagar.
+
+**Hora do servidor no relógio.** A hora dos aparelhos pode estar errada. Por isso o início usa a hora do Firebase, e o telão corrige a diferença do próprio relógio.
+
+**Só operadores escrevem.** Ler o placar é público. Para escrever, é preciso ter login e estar na lista `operadores`, que só se altera pelo console.
+
+**Simulador em repositório próprio.** Faz o papel do outro app nos testes e mostra cada sinal enviado, servindo de exemplo.
+
+**Hospedagem na Vercel**, ligada ao GitHub.
+
+**Ajustes de layout**
+- Escudo no canto inferior direito da tabela e dos artilheiros; o topo ficou só com o título.
+- Altura padrão para topo e rodapé em todas as telas. Relógio e escudo menores.
+- Números centralizados nos boxes.
+- Nos últimos 10 segundos, o número troca com um pulso, sem rolar: uma animação só por evento.
+
+**Testes**
+- Telão e simulador juntos, em um banco local: noites de 8 e de 16 jogos, pausa, recarga, reenvio e desfazer gol.
+- Regras de acesso: 16 casos, incluindo anônimo, conta fora da lista e dados fora do formato.
+- No Firebase real: login no simulador, preparar a noite e iniciar a partida.

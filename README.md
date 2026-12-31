@@ -6,11 +6,16 @@ Resumo do projeto para retomar em qualquer conversa. Situação em 31/12/2026.
 
 ## Links
 
-- Demonstração visual, sem Firebase: https://claude.ai/artifact/YNpL893GsPvnmGUGGFGw9X (público)
-- Modo TV, com demonstração automática: https://claude.ai/artifact/YNpL893GsPvnmGUGGFGw9X#tv
-- Simulador de sinais: https://github.com/peladaptn/ptn-scoreboard-sim
-- Como enviar sinais: [docs/integracao.md](docs/integracao.md)
-- Como configurar o Firebase: [docs/firebase.md](docs/firebase.md)
+- **Telão:** https://ptn-scoreboard.vercel.app
+- **Demonstração, sem Firebase:** https://ptn-scoreboard.vercel.app/?demo
+- **Simulador:** https://ptn-scoreboard-sim.vercel.app ([código](https://github.com/peladaptn/ptn-scoreboard-sim))
+
+## Documentação
+
+- [Como enviar sinais](docs/integracao.md): para quem faz o app que controla o placar.
+- [Como configurar o Firebase](docs/firebase.md): banco, regras e operadores.
+- [Operação e custos](docs/operacao.md): publicar, usar na TV, limites e problemas comuns.
+- [Histórico e decisões](docs/historico.md): o que foi feito e por quê.
 
 ## Quem faz o quê
 
@@ -49,11 +54,10 @@ Estão em [docs/integracao.md](docs/integracao.md).
 
 ## Pendências
 
-- [x] Projeto no Firebase, banco, regras e os dois `config.js` (31/12/2026).
-- [ ] Criar os operadores no Firebase (passos 5 e 6 de docs/firebase.md).
-- [ ] Hospedar o telão e o simulador.
 - [ ] Testar na TV e no monitor, a uns 10 metros.
+- [ ] Entregar a especificação e o acesso de operador a quem faz o outro app.
 - [ ] Confirmar pontuação e desempate.
+- [ ] Decidir se a chuteira do topo sai da tela de artilheiros.
 - [ ] Na quadra: ver tomada, lugar coberto e Wi-Fi.
 - [ ] Escolher a tela: TV 32" com Google TV ou monitor portátil.
 
@@ -61,6 +65,7 @@ Estão em [docs/integracao.md](docs/integracao.md).
 
 - `telao/index.html`: o telão inteiro.
 - `telao/config.js`: configuração do Firebase.
+- `firebase.json` e `.firebaserc`: usados para publicar as regras.
 - `database.rules.json`: quem pode ler e escrever, e o formato aceito.
 - `telao/escudo.svg`: o escudo.
 - `ptn-scoreboard.html`: demonstração em arquivo único, que abre no modo TV.

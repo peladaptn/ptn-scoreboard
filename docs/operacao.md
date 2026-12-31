@@ -1,0 +1,36 @@
+# Operação e custos
+
+## Usar na TV
+
+1. Abra https://ptn-scoreboard.vercel.app no navegador da TV.
+2. Clique uma vez na tela. Isso abre em tela cheia e libera a campainha: o navegador só toca som depois de um clique.
+3. Sem nenhuma noite preparada, o telão mostra "Aguardando os times da noite".
+
+Se a internet cair, o relógio continua contando e, depois de 5 segundos, aparece "Sem conexão". Quando ela volta, o telão se atualiza sozinho.
+
+## Publicar uma mudança
+
+- **Telão e simulador:** cada push na `main` publica sozinho na Vercel, no time `patronato`. O projeto do telão usa a pasta `telao` como raiz.
+- **Regras do banco:** o push não publica. Rode, nesta pasta, `npx firebase-tools deploy --only database` com a conta da pelada.
+
+## Custos
+
+Tudo está em planos gratuitos. Não é preciso desligar nada entre uma pelada e outra. Valores conferidos em 31/12/2026.
+
+| Serviço | Plano | Limite que importa | Se passar |
+|---|---|---|---|
+| Vercel | Hobby | 100 GB e 1 milhão de requisições por mês, 100 publicações por dia | pausa o recurso |
+| Firebase | Spark | 100 conexões ao mesmo tempo; cada aba aberta conta uma | recusa novas conexões |
+| GitHub | gratuito | nenhum relevante | |
+
+Não mude para o plano Blaze do Firebase nem para o Pro da Vercel. Evite mandar o link do telão em grupos grandes durante a pelada, por causa das 100 conexões.
+
+## Problemas comuns
+
+| O que aparece | O que verificar |
+|---|---|
+| O simulador não entra | E-mail e senha em Authentication, no Firebase |
+| "Recusado" ao enviar um sinal | UID igual em `operadores` e valor `true` do tipo boolean; formato do dado |
+| "Sem permissão para ler o placar" | Se as regras de `database.rules.json` estão publicadas |
+| A campainha não toca | Se alguém clicou na tela depois de abrir a página |
+| A mudança publicada não aparece | Recarregar a página do telão |

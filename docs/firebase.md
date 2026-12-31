@@ -1,6 +1,8 @@
 # Configurar o Firebase
 
-Faça uma vez, com a conta Google da pelada, em https://console.firebase.google.com.
+**Já está feito** no projeto `ptn-scoreboard`, desde 31/12/2026. Este guia serve para refazer do zero ou incluir operadores (passos 5 e 6).
+
+Use a conta Google da pelada, em https://console.firebase.google.com.
 
 1. **Criar o projeto.** Nome sugerido: `ptn-scoreboard`. O Google Analytics não é necessário.
 2. **Criar o banco.** Abra o Realtime Database (não o Firestore), crie o banco e escolha o modo bloqueado.
