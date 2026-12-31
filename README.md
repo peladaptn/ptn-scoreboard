@@ -2,55 +2,38 @@
 
 Telão da Pelada Patronato: placar ao vivo para TV.
 
-Resumo do projeto para retomar em qualquer conversa. Situação em 30/12/2026.
+Resumo do projeto para retomar em qualquer conversa. Situação em 31/12/2026.
 
 ## Links
 
-- Telão: https://claude.ai/artifact/YNpL893GsPvnmGUGGFGw9X (público)
+- Demonstração visual, sem Firebase: https://claude.ai/artifact/YNpL893GsPvnmGUGGFGw9X (público)
 - Modo TV, com demonstração automática: https://claude.ai/artifact/YNpL893GsPvnmGUGGFGw9X#tv
-- Planilha Sorteador: link só no projeto do Claude, porque este repositório é público.
+- Simulador de sinais: https://github.com/peladaptn/ptn-scoreboard-sim
+- Como enviar sinais: [docs/integracao.md](docs/integracao.md)
+- Como configurar o Firebase: [docs/firebase.md](docs/firebase.md)
 
 ## Quem faz o quê
 
-- **Causa Ganha:** app de marcação, no estilo do Copa Fácil. Cadastra os times, controla o tempo e registra gol e passe.
-- **Pedro:** telão, a tela que todos veem.
+- **Este projeto:** o telão e a definição dos sinais que ele aceita.
+- **Outro app, feito por outra pessoa:** sorteio, marcação e planilha. Só envia sinais.
 
 ## Arquitetura
 
-1. O **Sorteador** (Apps Script sobre Google Sheets) sorteia os times. Precisa de internet.
-2. O **app de marcação**, no tablet ou celular, é o único que escreve. Salva primeiro no aparelho.
-3. O **Firebase** guarda o estado ao vivo.
-4. O **telão** só lê do Firebase e muda de tela sozinho.
-5. No encerramento, os resultados vão para a planilha, em duas abas novas a criar: Partidas e Gols.
+1. O outro app, ou o simulador, escreve em `/placar` no Firebase Realtime Database.
+2. O telão só lê e muda de tela sozinho.
+3. Se a TV recarregar ou perder a internet, o telão volta do ponto atual.
+
+Sem configuração em `telao/config.js`, o telão roda a demonstração. Com configuração, `?demo` no endereço faz o mesmo. Na TV, um clique ou uma tecla libera a campainha; o clique também abre em tela cheia.
 
 ## Regras do jogo
 
 - 4 times: azul claro, azul escuro, amarelo e vermelho.
-- Todos contra todos, 6 minutos por jogo, cronômetro regressivo.
-- Registra gol e passe.
-- Suposição ainda não confirmada: vitória 3, empate 1. Desempate por vitórias, saldo e gols marcados.
+- Jogadores, lista de jogos, duração e pontuação chegam no sinal de preparar a noite.
+- Desempate na tabela: vitórias, saldo e gols marcados.
 
 ## Dados que o telão espera
 
-```json
-{
-  "jogo": 0,
-  "fase": "jogo",
-  "inicio": 1798675072000,
-  "gasto": 0,
-  "gols": [
-    {"jogo": 0, "time": "ac", "autor": "TG", "passe": "Bizzo", "seg": 70}
-  ]
-}
-```
-
-- `jogo`: posição na tabela, começando em 0.
-- `fase`: `abre` (abertura da noite), `jogo` ou `fim` (tabela e artilheiros).
-- `inicio`: hora em milissegundos em que o relógio começou a correr, ou `null` se está parado.
-- `gasto`: segundos já jogados antes de `inicio`.
-- `time`: `ac`, `ae`, `am` ou `vm`.
-- `passe`: nome ou `null`.
-- Placar, tabela e artilharia são sempre calculados a partir da lista de gols.
+Estão em [docs/integracao.md](docs/integracao.md).
 
 ## Decisões de design
 
@@ -65,18 +48,18 @@ Resumo do projeto para retomar em qualquer conversa. Situação em 30/12/2026.
 
 ## Pendências
 
-- [ ] Ordem dos jogos da tabela fixa. Todos contra todos com 4 times dá 6 jogos, mas o combinado é 8 rodadas.
-- [ ] Confirmar pontuação e desempate.
+- [ ] Criar o projeto no Firebase e preencher os dois `config.js`.
+- [ ] Hospedar o telão e o simulador.
 - [ ] Testar na TV e no monitor, a uns 10 metros.
-- [ ] Ligar o telão ao Firebase e hospedá-lo fora do Claude.
-- [ ] Trocar os times de exemplo pelos do Sorteador.
-- [ ] Mandar o código do Apps Script para fazer a integração.
+- [ ] Confirmar pontuação e desempate.
 - [ ] Na quadra: ver tomada, lugar coberto e Wi-Fi.
 - [ ] Escolher a tela: TV 32" com Google TV ou monitor portátil.
 
 ## Arquivos do código
 
 - `telao/index.html`: o telão inteiro.
+- `telao/config.js`: configuração do Firebase.
+- `database.rules.json`: quem pode ler e escrever, e o formato aceito.
 - `telao/escudo.svg`: o escudo.
-- `ptn-scoreboard.html`: versão em arquivo único, que abre no modo TV.
+- `ptn-scoreboard.html`: demonstração em arquivo único, que abre no modo TV.
 - `icones/simb.py`: gera os ícones.

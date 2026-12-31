@@ -1,0 +1,61 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "placar": {
+      ".read": true,
+      ".write": "auth != null && root.child('operadores').child(auth.uid).val() === true",
+      "noite": {
+        ".validate": "newData.hasChildren(['id', 'duracao', 'times', 'jogos'])",
+        "id": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+        "duracao": { ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 5999" },
+        "pontos": {
+          "vitoria": { ".validate": "newData.isNumber()" },
+          "empate": { ".validate": "newData.isNumber()" },
+          "$outro": { ".validate": false }
+        },
+        "times": {
+          "$time": {
+            ".validate": "$time.matches(/^(ac|ae|am|vm)$/)",
+            "jogadores": { "$i": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" } },
+            "$outro": { ".validate": false }
+          }
+        },
+        "jogos": {
+          "$i": {
+            ".validate": "$i.matches(/^[0-9]+$/) && newData.hasChildren(['a', 'b']) && newData.child('a').val() !== newData.child('b').val()",
+            "a": { ".validate": "newData.isString() && newData.val().matches(/^(ac|ae|am|vm)$/)" },
+            "b": { ".validate": "newData.isString() && newData.val().matches(/^(ac|ae|am|vm)$/)" },
+            "tabela": { ".validate": "newData.isBoolean()" },
+            "$outro": { ".validate": false }
+          }
+        },
+        "$outro": { ".validate": false }
+      },
+      "tela": {
+        ".validate": "newData.hasChildren(['fase', 'jogo'])",
+        "fase": { ".validate": "newData.isString() && newData.val().matches(/^(abre|jogo|fim)$/)" },
+        "jogo": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0" },
+        "$outro": { ".validate": false }
+      },
+      "relogio": {
+        ".validate": "newData.hasChildren(['gasto'])",
+        "inicio": { ".validate": "newData.isNumber()" },
+        "gasto": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "$outro": { ".validate": false }
+      },
+      "gols": {
+        "$id": {
+          ".validate": "newData.hasChildren(['jogo', 'time', 'autor', 'seg'])",
+          "jogo": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0" },
+          "time": { ".validate": "newData.isString() && newData.val().matches(/^(ac|ae|am|vm)$/)" },
+          "autor": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+          "passe": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "seg": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "$outro": { ".validate": false }
+        }
+      },
+      "$outro": { ".validate": false }
+    }
+  }
+}
