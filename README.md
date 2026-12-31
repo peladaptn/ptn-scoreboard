@@ -44,7 +44,7 @@ Estão em [docs/integracao.md](docs/integracao.md).
 - O gol mais recente fica em cima. Até 3 gols aparecem todos; a partir do 4º, os 2 últimos e "+N gols".
 - Nome comprido é cortado com reticências.
 - Cada time tem sua comemoração: ondas, noite estrelada, raios de sol e fogo.
-- Ícones próprios. Escudo na abertura, na tabela e nos artilheiros.
+- Ícones próprios. Escudo na abertura e no canto inferior direito da tabela e dos artilheiros.
 
 ## Pendências
 

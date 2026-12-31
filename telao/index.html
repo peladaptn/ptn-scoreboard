@@ -77,7 +77,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .f{display:inline-grid;place-items:center;width:calc(7*var(--u));height:calc(7*var(--u));margin:0 calc(.5*var(--u));border-radius:50%;font-size:calc(4.6*var(--u));font-weight:900;line-height:1;border:calc(.6*var(--u)) solid currentColor}
 .f.V{background:#fff;color:#0d0e11;border-color:#fff}.f.D{background:#0d0e11;color:#fff;border-color:#0d0e11}
 #tabela h2,#artil h2{display:flex;align-items:center;gap:calc(2.5*var(--u))}
-.tela h2 img{height:calc(14*var(--u));margin:calc(-1*var(--u)) 0}
+.prox img{height:calc(14*var(--u));margin:calc(-1*var(--u)) 0;flex:none}
 #abre{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
 .marca{display:grid;align-content:center;justify-items:center;gap:calc(4*var(--u))}
 .marca img{height:calc(68*var(--u));animation:chega .7s cubic-bezier(.2,1.3,.4,1)}@keyframes chega{from{transform:scale(.4);opacity:0}}
@@ -141,14 +141,14 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
     <div id="times"></div>
   </section>
   <section class="tela" id="tabela" hidden>
-    <div class="faixa"><h2><img src="escudo.svg" alt=""><span id="ttab">Tabela</span></h2><span id="ult"></span></div>
+    <div class="faixa"><h2><span id="ttab">Tabela</span></h2><span id="ult"></span></div>
     <table><thead><tr><th colspan="3">Time<th>P<th>J<th>SG<th><svg class="ic" viewBox="0 0 48 48" role="img" aria-label="Gols marcados" style="margin:0;height:1.4em"><use href="#bola"/></svg><th>Campanha</tr></thead><tbody id="linhas"></tbody></table>
-    <div class="faixa prox"><span id="prox2"></span></div>
+    <div class="faixa prox"><span id="prox2"></span><img src="escudo.svg" alt="Escudo da Patronato"></div>
   </section>
   <section class="tela" id="artil" hidden>
-    <div class="faixa"><h2><img src="escudo.svg" alt="">Artilheiros da noite</h2><svg class="ic" viewBox="0 0 62 46" aria-hidden="true" style="height:2.3em;margin:-.4em 0"><use href="#chuteira"/></svg></div>
+    <div class="faixa"><h2>Artilheiros da noite</h2><svg class="ic" viewBox="0 0 62 46" aria-hidden="true" style="height:2.3em;margin:-.4em 0"><use href="#chuteira"/></svg></div>
     <table><thead><tr><th colspan="2">Jogador<th><svg class="ic" viewBox="0 0 48 48" role="img" aria-label="Gols"><use href="#bola"/></svg>Gols<th><svg class="ic" viewBox="0 0 82 48" role="img" aria-label="Passes"><use href="#passe"/></svg>Passes</tr></thead><tbody id="linhas2"></tbody></table>
-    <div class="faixa prox"><span id="prox3"></span></div>
+    <div class="faixa prox"><span id="prox3"></span><img src="escudo.svg" alt="Escudo da Patronato"></div>
   </section>
   <div id="aviso" role="status" hidden></div>
   <div id="varre" aria-hidden="true"><i></i><i></i><i></i></div>
