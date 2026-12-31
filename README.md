@@ -40,7 +40,7 @@ Estão em [docs/integracao.md](docs/integracao.md).
 - O tempo é o principal, depois o placar, depois os gols.
 - Padrão de boxes: topo e rodapé têm a mesma altura em todas as telas (11% da altura), com o escudo dentro dela. Relógio 48%, times 39%, margem interna de 4%.
 - Cor quer dizer time. Relógio e fundos ficam em preto, cinza e branco.
-- O fundo do relógio esvazia com o tempo. Nos últimos 30 segundos, as cores se invertem.
+- O fundo do relógio esvazia com o tempo. Nos últimos 30 segundos, as cores se invertem. Nos últimos 10, o número troca com um pulso, sem rolar.
 - Letras: Bungee nos nomes dos times, Anybody no resto, Sofia Sans nos números.
 - O gol mais recente fica em cima. Até 3 gols aparecem todos; a partir do 4º, os 2 últimos e "+N gols".
 - Nome comprido é cortado com reticências.

@@ -42,7 +42,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .d i{position:absolute;inset:0;font-style:normal}
 .d .e{animation:entra .28s cubic-bezier(.2,.9,.3,1)}.d .x{animation:sai .28s ease-in forwards}
 @keyframes entra{from{transform:translateY(100%)}}@keyframes sai{to{transform:translateY(-100%)}}
-.rel.dez b{animation:bate 1s infinite}@keyframes bate{0%{transform:scale(1.05)}35%{transform:none}}
+.rel b.bate{animation:bate .35s ease-out}@keyframes bate{from{transform:scale(1.05)}}
 .rel.fim #fill{background:#c9c9cc}
 .rel.fim{background:#fff;color:var(--navy)}.rel.fim~.prox{background:var(--navy);color:#fff}
 .ic{height:1.3em;width:auto;vertical-align:-.3em;margin-right:.25em;overflow:visible}
@@ -246,13 +246,17 @@ function tabela(n){
     for(const[k,f,c]of[[a,x,y],[b,y,x]]){const o=r[k];o.j++;o.gp+=f;o.gc+=c;f>c?(o.v++,o.p+=V):f===c?(o.e++,o.p+=E):o.d++}}
   return Object.values(r).sort((a,b)=>b.p-a.p||b.v-a.v||(b.gp-b.gc)-(a.gp-a.gc)||b.gp-a.gp);
 }
-function digitos(t){const e=$('tempo');
+// Nos últimos 10 segundos (bate) o número troca seco e o relógio pulsa; antes disso, cada número rola
+function digitos(t,bate){const e=$('tempo');
   if(e.children.length!==t.length)e.innerHTML=[...t].map(c=>`<span class="d${c===':'?' s':''}"><i>${c}</i></span>`).join('');
+  let mudou=false;e.classList.toggle('bate',bate&&e.classList.contains('bate'));
   [...t].forEach((c,i)=>{const d=e.children[i],v=d.lastElementChild;if(v.textContent===c)return;
+    if(bate){mudou=true;d.innerHTML=`<i>${c}</i>`;return}
     while(d.children.length>1)d.firstElementChild.remove();
-    v.className='x';const n=document.createElement('i');n.className='e';n.textContent=c;d.append(n);setTimeout(()=>v.remove(),270)})}
+    v.className='x';const n=document.createElement('i');n.className='e';n.textContent=c;d.append(n);setTimeout(()=>v.remove(),270)});
+  if(mudou){e.classList.remove('bate');void e.offsetWidth;e.classList.add('bate')}}
 function relogio(){
-  const r=Math.ceil(DUR-gasto());digitos(mmss(r));$('fill').style.transform=`scaleX(${(DUR-gasto())/DUR})`;$('rel').classList.toggle('dez',r<=10&&r>0&&!!S.inicio);
+  const r=Math.ceil(DUR-gasto());digitos(mmss(r),r<=10);$('fill').style.transform=`scaleX(${(DUR-gasto())/DUR})`;
   $('rel').classList.toggle('fim',r<=30);
   const e=r===0?['apito','Tempo esgotado']:S.inicio?['toca','Bola rolando']:S.gasto?['para','Parado']:['apito','Vai começar'];
   if($('sub').dataset.e!==e[1]){$('sub').dataset.e=e[1];$('sub').innerHTML=ic(e[0])+e[1]}
