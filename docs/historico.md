@@ -38,7 +38,7 @@
 - Rosa, roxo e vermelho só no número foram testados no protótipo e não escolhidos.
 
 **Aguardando sorteio**
-- Sem noite preparada, a abertura mostra os quatro coletes e "Aguardando sorteio". Quando os times chegam, eles entram no lugar. `DELETE /placar` volta para essa espera.
+- Sem noite preparada, a abertura mostra os quatro coletes e "Aguardando sorteio", na letra dos nomes dos times (Bungee) e em duas linhas. O rodapé mostra o dia e a hora, no horário de Brasília. Quando os times chegam, eles entram no lugar. `DELETE /placar` volta para essa espera.
 
 **Troca de tela**
 - Na tabela, nos gols e nas assistências, uma linha sobre o rodapé esvazia nos 10 segundos até a próxima tela.
