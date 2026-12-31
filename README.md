@@ -38,7 +38,8 @@ Sem configuração em `telao/config.js`, o telão roda a demonstração. Com con
 
 ## Dados que o telão espera
 
-Estão em [docs/integracao.md](docs/integracao.md).
+- [Guia para quem faz o app de controle](docs/guia-do-app.md), com [código de exemplo](docs/exemplos/placar.js).
+- [Referência de cada sinal](docs/integracao.md).
 
 ## Decisões de design
 

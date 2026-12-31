@@ -2,6 +2,8 @@
 
 O telão só lê. O seu app escreve no Firebase Realtime Database, no caminho `/placar`, e o telão reage na hora. Placar, tabela e artilharia são calculados pelo telão a partir da lista de gols.
 
+Vai fazer o app de controle? Comece pelo [guia do app](guia-do-app.md). Este documento é a referência de cada sinal.
+
 Para ver cada sinal funcionando, use o [ptn-scoreboard-sim](https://github.com/peladaptn/ptn-scoreboard-sim): ele mostra o que cada botão envia.
 
 ## Acesso
@@ -95,6 +97,13 @@ PATCH /placar
 ```
 
 A tabela considera os jogos de 0 até o jogo indicado.
+
+Para acrescentar uma final, envie-a no mesmo sinal, com o próximo número da lista:
+
+```
+PATCH /placar
+{"tela": {"fase": "fim", "jogo": 7}, "relogio": {"gasto": 360}, "noite/jogos/8": {"a": "ac", "b": "vm", "tabela": false}}
+```
 
 Ao encerrar o último jogo da lista `jogos`, o telão abre com o campeão da noite, o artilheiro e o líder de assistências, e depois reveza com as outras telas. O campeão é o líder da tabela. Se o último jogo tiver `tabela: false`, é quem venceu esse jogo; se ele empatar, a tela do campeão não aparece.
 
