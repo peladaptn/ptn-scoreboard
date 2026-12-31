@@ -66,6 +66,7 @@ PUT /placar
 ```
 
 - `id`: um valor diferente a cada noite.
+- `times`: envie só os times que vão jogar, 3 ou 4. Com 3, qualquer cor pode ficar de fora, e o telão se ajusta. Os `jogos` só podem usar times enviados aqui.
 - `duracao`: segundos por jogo.
 - `pontos`: opcional. Sem ele, vitória vale 3 e empate vale 1.
 - `jogos`: na ordem em que serão jogados. Pode ter qualquer quantidade e repetir confrontos.
@@ -94,6 +95,8 @@ PATCH /placar
 ```
 
 A tabela considera os jogos de 0 até o jogo indicado.
+
+Ao encerrar o último jogo da lista `jogos`, o telão abre com o campeão da noite, o artilheiro e o líder de assistências, e depois reveza com as outras telas. O campeão é o líder da tabela. Se o último jogo tiver `tabela: false`, é quem venceu esse jogo; se ele empatar, a tela do campeão não aparece.
 
 ### Relógio
 

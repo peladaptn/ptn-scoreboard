@@ -50,6 +50,15 @@
 - O escudo saiu do rodapé da tabela, dos gols e das assistências: pequeno, não era reconhecido de longe. O canto ficou vazio, e o escudo aparece só na abertura.
 - Descartadas: as três listras do escudo em azul, inclinadas e retas.
 
+**Fim da noite**
+- Depois do último jogo, a primeira tela é a do campeão: cor e comemoração do time, taça e jogadores em cima; artilheiro e líder de assistências embaixo. Ela entra no revezamento com a tabela, os gols e as assistências.
+- Depois do último jogo, nenhuma tela tem rodapé, porque não há próximo jogo a anunciar. A linha da contagem desce para a borda.
+- Com final fora da tabela, o campeão é quem venceu a final. Empate na final, ou empate em todos os critérios da tabela, não mostra campeão, porque o telão não sabe quem ganhou.
+
+**Três ou quatro times**
+- A noite pode ter 3 times, quando vão uns 15 jogadores. O telão mostra só os times que chegam no sinal; a espera do sorteio continua com os quatro coletes.
+- A campanha mostra os 5 últimos jogos de cada time. Com 3 times, cada um joga mais, e a lista inteira quebrava a linha da tabela.
+
 **Testes**
 - Telão e simulador juntos, em um banco local: noites de 8 e de 16 jogos, pausa, recarga, reenvio e desfazer gol.
 - Regras de acesso: 16 casos, incluindo anônimo, conta fora da lista e dados fora do formato.

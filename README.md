@@ -32,7 +32,7 @@ Sem configuração em `telao/config.js`, o telão roda a demonstração. Com con
 
 ## Regras do jogo
 
-- 4 times: azul claro, azul escuro, amarelo e vermelho.
+- 3 ou 4 times por noite, conforme quantos jogadores vão: azul claro, azul escuro, amarelo e vermelho.
 - Jogadores, lista de jogos, duração e pontuação chegam no sinal de preparar a noite.
 - Desempate na tabela: vitórias, saldo e gols marcados.
 

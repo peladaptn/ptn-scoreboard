@@ -73,19 +73,33 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 #tabela th:first-child,.tela .t,#tabela td:first-child,#artil th:first-child,#artil td:first-child{text-align:left;padding-left:calc(4*var(--u))}
 #tabela .t,#artil .t{font:900 calc(7.6*var(--u))/1.1 Anybody,"Arial Black",sans-serif;font-stretch:90%}#tabela .t{font:400 calc(7.2*var(--u))/1.1 Bungee,"Arial Black",sans-serif}#tabela td:first-child,#artil td:first-child{font:900 calc(12*var(--u))/.9 "Sofia Sans Extra Condensed",Impact,sans-serif}
 /* Gols e assistências: uma tabela para cada, sempre com 5 linhas, em fundo branco e com o time no colete */
-#artil table{table-layout:fixed}.c1{width:calc(14*var(--u))}.c3{width:calc(48*var(--u))}#artil th .ic{height:1.7em;vertical-align:-.5em}
+#artil table{table-layout:fixed}.c1{width:calc(14*var(--u))}.c3{width:calc(48*var(--u))}#artil th .ic{height:1.7em;vertical-align:-.5em}#artil #oque{white-space:nowrap;padding:0}
 #artil .t{font-size:calc(8.6*var(--u));white-space:nowrap}#artil .t .cx{max-width:100%}#artil .t .ic{height:1.25em}
 #linhas2 td.p{font:900 calc(13*var(--u))/.9 "Sofia Sans Extra Condensed",Impact,sans-serif}
 #artil{gap:calc(1*var(--u))}#linhas2 tr{--linha:var(--navy);background:#fff;color:var(--navy)}#linhas2 tr+tr{border-top:calc(.35*var(--u)) solid #c9c9cc}
 #linhas tr,#linhas2 tr{animation:linha .4s cubic-bezier(.2,.9,.3,1) backwards}@keyframes linha{from{transform:translateX(-100%)}}
 #tabela .p,#artil .p{font-weight:800;font-size:1.25em}
 .tela .t{padding-left:0!important;text-align:left!important}#gol{position:relative}#tabela td:first-child,#artil td:first-child{width:1.2em}
+/* Nome e campanha em uma linha só; a campanha mostra os 5 últimos jogos do time */
+#linhas td{white-space:nowrap}#tabela th,#linhas td{padding-inline:calc(1.3*var(--u))}#tabela th:last-child,#linhas td:last-child{padding-right:calc(3*var(--u))}#tabela th:first-child,#linhas td:first-child{padding-left:calc(4*var(--u))}#linhas .t .ic{margin-right:.15em}
 .sobe{width:calc(9*var(--u))}.sobe svg{height:calc(7*var(--u));display:block;margin:auto}
 .f{display:inline-grid;place-items:center;width:calc(7*var(--u));height:calc(7*var(--u));margin:0 calc(.5*var(--u));border-radius:50%;font-size:calc(4.6*var(--u));font-weight:900;line-height:1;border:calc(.6*var(--u)) solid currentColor}
 .f{background:#48494c;color:#fff;border-color:#fff}.f.V{background:#0a8f55}.f.D{background:#ff5a1f}
-#tabela,#artil{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#tabela,#artil,#campeao{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+/* Fim da noite: campeão com a comemoração do time e, embaixo, os líderes de gols e de assistências */
+#campeao{grid-template-rows:minmax(0,1fr) auto;gap:calc(1*var(--u))}
+#camp{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:calc(6*var(--u));padding:0 calc(4*var(--u))}#camp>*:not(.fx){position:relative}
+#camp>.ic{flex:none;height:calc(40*var(--u));margin:0;animation:chega .7s .5s cubic-bezier(.2,1.3,.4,1) backwards}
+#camp p{margin:0;font-size:calc(6.5*var(--u));line-height:1.2;font-weight:800}#camp strong{display:block;font:400 calc(15*var(--u))/1.05 Bungee,"Arial Black",sans-serif;white-space:nowrap}
+#camp .esc{text-wrap:balance;-webkit-line-clamp:2;margin-top:calc(1*var(--u))}
+#lideres{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(1*var(--u));height:calc(34*var(--u))}
+#lideres>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:calc(3*var(--u));padding:0 calc(4*var(--u));background:#fff;color:var(--navy)}
+#lideres p{margin:0 0 calc(1.5*var(--u));font-size:calc(4.6*var(--u));line-height:1.2;font-weight:600;white-space:nowrap}
+#lideres strong{display:flex;align-items:center;overflow-wrap:anywhere;font:900 calc(6.8*var(--u))/1.05 Anybody,"Arial Black",sans-serif;font-stretch:78%}#lideres strong .ic{flex:none}#lideres strong span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}#lideres .num{font-size:calc(26*var(--u))}
 /* Linha sobre o rodapé: esvazia até a próxima tela */
 #linha{position:absolute;z-index:2;left:0;right:0;bottom:var(--faixa);height:calc(1.6*var(--u));background:#c9c9cc;pointer-events:none}
+/* No fim da noite não há próximo jogo: as telas ficam sem rodapé */
+.ultimo #tabela .faixa,.ultimo #artil .faixa{display:none}.ultimo #linha{bottom:0}
 #linha i{display:block;height:100%;background:var(--navy);transform-origin:left;transition:transform .2s linear}
 #abre{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
 .marca{display:grid;align-content:center;justify-items:center;gap:calc(4*var(--u))}
@@ -160,6 +174,9 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
   <section class="tela" id="artil" hidden>
     <table><colgroup><col class="c1"><col><col class="c3"></colgroup><thead><tr><th colspan="2">Jogador<th id="oque"></tr></thead><tbody id="linhas2"></tbody></table>
     <div class="faixa prox"><span id="prox3"></span></div>
+  </section>
+  <section class="tela" id="campeao" aria-label="Campeão da noite" hidden>
+    <div id="camp"></div><div id="lideres"></div>
   </section>
   <div id="linha" aria-hidden="true" hidden><i></i></div>
   <div id="aviso" role="status" hidden></div>
@@ -243,13 +260,22 @@ const FX={
  am:()=>`<g class="gira" fill="#fff" opacity=".38">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 80 22)" d="M80 22 68-90H92Z"/>`).join('')}</g>`,
  vm:()=>Array.from({length:15},(_,i)=>`<path class="fogo" style="animation-delay:${-i*.23}s" fill="${i%2?'#ff8a1f':'#ff5a1f'}" opacity=".5" d="M${i*11-4} 46c-3-9 3-12 4-${20+i*7%11} 6 6 11 12 8 ${20+i*7%11}Z"/>`).join('')};
 let vez=0,tv,prazo=0;const TROCA=10000;
-// Depois do jogo: tabela, gols e assistências. Ranking vazio é pulado
-const NOMES={t:'tabela',g:'gols',a:'assistências'};
-const telas=()=>['t',...['g','a'].filter(c=>ranking(c).length)];
+// Campeão, só depois do último jogo: quem venceu a final (jogo que não conta na tabela) ou o líder da tabela. Empate em tudo: ninguém
+function campeao(){const n=JOGOS.length,J=JOGOS[n-1];if(S.fase!=='fim'||S.jogo!==n-1||!J)return null;
+  if(J[2]===false){const x=gols(n-1,J[0]).length,y=gols(n-1,J[1]).length;return x>y?J[0]:y>x?J[1]:null}
+  const[a,b]=tabela(n),v=o=>[o.p,o.v,o.gp-o.gc,o.gp].join();return b&&v(a)===v(b)?null:a.k}
+// Depois do jogo: tabela, gols e assistências; no fim da noite, o campeão vem antes. Ranking vazio é pulado
+const NOMES={c:'campeão',t:'tabela',g:'gols',a:'assistências'};
+const telas=()=>[...campeao()?['c']:[],'t',...['g','a'].filter(c=>ranking(c).length)];
 function mostra(){const f=S.fase==='fim',l=telas();vez%=l.length;const q=l[vez];
-  $('abre').hidden=S.fase!=='abre';$('jogo').hidden=S.fase!=='jogo';$('tabela').hidden=!f||q!=='t';$('artil').hidden=!f||q==='t';
-  if(f&&q!=='t')rankingNaTela(q);
+  $('abre').hidden=S.fase!=='abre';$('jogo').hidden=S.fase!=='jogo';$('tabela').hidden=!f||q!=='t';$('artil').hidden=!f||q!=='g'&&q!=='a';$('campeao').hidden=!f||q!=='c';
+  if(f&&q==='c')fimDaNoite(campeao());else if(f&&q!=='t')rankingNaTela(q);
   $('b-tro').textContent='Ver '+NOMES[l[(vez+1)%l.length]];$('b-tro').disabled=!f||l.length<2}
+function fimDaNoite(k){const t=T[k],e=$('camp');e.style.backgroundColor=t.c;e.style.color=t.t;
+  const h=`<svg class="fx" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FX[k]()}</svg>${ic('taca')}<div><p>Campeão da noite</p><strong>${t.n}</strong><div class="esc">${t.j.map(n=>esc(corta(n,16))).join(', ')}</div></div>`;
+  if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}
+  $('lideres').innerHTML=[['g','bola','Artilheiro'],['a','passe','Líder de assistências']].map(([c,i,l])=>{const o=ranking(c)[0];return o?`<div><div><p>${ic(i)}${l}</p><strong>${ic('colete',T[o.t].n,`color:${T[o.t].c}`)}<span>${esc(o.n)}</span></strong></div><div class="num">${o[c]}</div></div>`:''}).join('');
+  $('lideres').hidden=!$('lideres').children.length}
 function rankingNaTela(c){const l=ranking(c);$('artil').setAttribute('aria-label',c==='g'?'Gols da noite':'Assistências da noite');
   $('oque').innerHTML=c==='g'?ic('bola')+'Gols':ic('passe')+'Assistências';
   $('linhas2').innerHTML=Array.from({length:5},(_,i)=>{const o=l[i];return`<tr style="animation-delay:${i*90}ms">${o?`<td>${i+1}<td class="t"><span class="cx">${ic('colete',T[o.t].n,`color:${T[o.t].c}`)}${esc(o.n)}</span><td class="p">${o[c]}`:'<td>&nbsp;<td><td>'}</tr>`}).join('')}
@@ -263,7 +289,7 @@ function segura(){longo=false;if(temOutra()&&!preso)preso={falta:Math.max(1,rest
 function solta(){if(!preso)return;longo=Date.now()-preso.desde>300;prazo=Date.now()+preso.falta;preso=null}
 const temOutra=()=>S.fase==='fim'&&telas().length>1;
 // A linha some quando só existe a tabela, porque não há troca a anunciar
-function conta(){$('linha').hidden=!temOutra()||$('tabela').hidden&&$('artil').hidden;
+function conta(){$('linha').hidden=!temOutra()||$('tabela').hidden&&$('artil').hidden&&$('campeao').hidden;
   $('linha').firstChild.style.transform=`scaleX(${Math.max(0,Math.min(1,resta()/TROCA))})`}
 function varre(){const J=JOGOS[S.jogo]||['ac','ae'],e=$('varre');[T[J[0]].c,'#fff',T[J[1]].c].forEach((c,i)=>e.children[i].style.background=c);e.classList.remove('on');void e.offsetWidth;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1250)}
 const corta=(t,n)=>[...t].length>n?[...t].slice(0,n-1).join('').trim()+'…':t;
@@ -325,9 +351,9 @@ function pinta(){
   const abre=S.fase==='abre';$('rodape').hidden=!!JOGOS.length;
   if(abre){$('times').innerHTML=!JOGOS.length?`<div class="espera"><p>${Object.keys(T).map((k,i)=>ic('colete','',`color:${T[k].c};animation-delay:${i*.25}s`)).join('')}</p><span>Aguardando<br>sorteio</span></div>`:Object.keys(S.noite.times).map(k=>T[k]).map((t,i)=>`<div style="background-color:${t.c};color:${t.t};animation-delay:${200+i*110}ms"><span class="nome">${t.n}</span><span class="esc">${t.j.map(n=>esc(corta(n,16))).join(', ')}</span></div>`).join('')}
   if(fim){
-    const n=S.jogo+1,antes=tabela(n-1).map(o=>o.k);
-    $('linhas').innerHTML=tabela(n).map((o,i)=>`<tr style="background-color:${T[o.k].c};color:${T[o.k].t};animation-delay:${i*90}ms"><td>${i+1}<td class="sobe">${n>1?ic(...SETA[Math.sign(antes.indexOf(o.k)-i)]):''}<td class="t">${ultimo&&!i&&J[2]!==false?ic('taca','Campeão'):''}${T[o.k].n}<td class="p">${o.p}<td>${o.j}<td>${o.gp-o.gc>0?'+':''}${o.gp-o.gc}<td>${o.gp}<td>${forma(o.k,n).map(f=>`<span class="f ${f}">${f}</span>`).join('')}</tr>`).join('');
-    $('prox2').innerHTML=$('prox3').innerHTML=ultimo?'Fim da noite':ic('prox-i','Próximo jogo','margin-right:.6em')+par(S.jogo+1)}
+    const n=S.jogo+1,camp=campeao(),antes=tabela(n-1).map(o=>o.k);
+    $('linhas').innerHTML=tabela(n).map((o,i)=>`<tr style="background-color:${T[o.k].c};color:${T[o.k].t};animation-delay:${i*90}ms"><td>${i+1}<td class="sobe">${n>1?ic(...SETA[Math.sign(antes.indexOf(o.k)-i)]):''}<td class="t">${o.k===camp?ic('taca','Campeão'):''}${T[o.k].n}<td class="p">${o.p}<td>${o.j}<td>${o.gp-o.gc>0?'+':''}${o.gp-o.gc}<td>${o.gp}<td>${forma(o.k,n).slice(-5).map(f=>`<span class="f ${f}">${f}</span>`).join('')}</tr>`).join('');
+    $('tv').classList.toggle('ultimo',ultimo);$('prox2').innerHTML=$('prox3').innerHTML=ultimo?'':ic('prox-i','Próximo jogo','margin-right:.6em')+par(S.jogo+1)}
   $('b-ini').textContent=S.inicio?'Pausar':'Iniciar';$('b-ini').disabled=$('b-dez').disabled=S.fase!=='jogo';
   $('b-desf').disabled=S.fase!=='jogo'||!gols(S.jogo).length;
   $('b-enc').textContent=abre?JOGOS.length?'Começar o jogo 1':'Fazer o sorteio':fim?'Ir para o próximo jogo':'Encerrar jogo';$('b-enc').disabled=fim&&ultimo;
@@ -363,7 +389,7 @@ setInterval(relogio,200);pinta();roda();
 let td=[];
 function demo(){td.forEach(clearTimeout);td=[];const c=i=>$(i).click();let t=0;const d=(s,f)=>{t+=s;td.push(setTimeout(f,t*1000))};
   c('b-zero');d(6,()=>c('b-enc'));d(8,()=>c('b-enc'));
-  const jogo=ult=>{d(5,()=>c('b-ini'));for(const g of[0,1,0,0,0,1])d(8,()=>c('b-g'+g));d(8,()=>c('b-dez'));d(14,()=>c('b-enc'));if(ult)d(24,demo);else d(24,()=>c('b-enc'))};
+  const jogo=ult=>{d(5,()=>c('b-ini'));for(const g of[0,1,0,0,0,1])d(8,()=>c('b-g'+g));d(8,()=>c('b-dez'));d(14,()=>c('b-enc'));if(ult)d(44,demo);else d(24,()=>c('b-enc'))};
   DEMO.jogos.forEach((_,i)=>jogo(i===DEMO.jogos.length-1))}
 function modo(){if(location.hash==='#tv'){document.body.classList.add('cheia');$('ctl').hidden=true;demo()}else{td.forEach(clearTimeout);td=[]}}
 if(CFG)vivo();else{addEventListener('hashchange',modo);modo()}
