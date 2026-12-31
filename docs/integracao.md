@@ -105,7 +105,18 @@ PATCH /placar
 {"tela": {"fase": "fim", "jogo": 7}, "relogio": {"gasto": 360}, "noite/jogos/8": {"a": "ac", "b": "vm", "tabela": false}}
 ```
 
-Ao encerrar o último jogo da lista `jogos`, o telão abre com o campeão da noite, o artilheiro e o líder de assistências, e depois reveza com as outras telas. O campeão é o líder da tabela. Se o último jogo tiver `tabela: false`, é quem venceu esse jogo; se ele empatar, a tela do campeão não aparece.
+Ao encerrar o último jogo da lista `jogos`, o telão abre com o campeão da noite, o artilheiro e o líder de assistências, e depois reveza com as outras telas. O campeão é o líder da tabela. Se o último jogo tiver `tabela: false`, é quem venceu esse jogo; se ele empatar, a tela do campeão só aparece com o sinal `campeao`, abaixo.
+
+### Encerrar a noite e informar o campeão
+
+Opcional. Acrescente `campeao` ao encerrar:
+
+```
+PATCH /placar
+{"tela": {"fase": "fim", "jogo": 5, "campeao": "vm"}, "relogio": {"gasto": 360}}
+```
+
+Use quando só o seu app sabe quem ganhou ou que a noite acabou: final decidida nos pênaltis, desempate por outro critério, ou noite que terminou antes do último jogo da lista. O telão mostra o campeão informado, mesmo que ele não seja o líder da tabela. Sem esse campo, vale a regra acima.
 
 ### Relógio
 
@@ -134,6 +145,20 @@ PUT /placar/gols/ID_DO_GOL
 - `seg`: segundos de jogo no momento do gol.
 - Escreva o nome sempre igual, porque a artilharia soma por time e nome.
 
+### Gol contra
+
+```
+PUT /placar/gols/ID_DO_GOL
+{"jogo": 0, "time": "ac", "contra": true, "autor": "Marins", "seg": 95}
+```
+
+- `time`: o time que **ganha** o gol, como em qualquer gol. No exemplo, o gol vale para o azul claro.
+- `contra`: `true`. Em gol normal, não envie.
+- `autor`: opcional. É o jogador do **outro** time, que fez contra. Sem ele, o telão mostra só "Gol contra".
+- Não envie `passe`: o banco recusa.
+
+O gol vale no placar e na tabela, mas não conta na artilharia nem nas assistências de ninguém. Para transformar um gol normal em contra, ou o inverso, envie de novo com o mesmo ID.
+
 ### Desfazer ou corrigir um gol
 
 ```
@@ -144,4 +169,4 @@ Para corrigir, envie de novo o `PUT` com o mesmo ID e os dados certos.
 
 ## Quando algo é recusado
 
-O Firebase responde `permission denied` em dois casos: o usuário não é operador, ou o dado está fora do formato acima (campo desconhecido, time inexistente, gol sem autor). Nomes têm até 40 caracteres. As regras completas estão em `database.rules.json`.
+O Firebase responde `permission denied` em dois casos: o usuário não é operador, ou o dado está fora do formato acima (campo desconhecido, time inexistente, gol normal sem autor, gol contra com passe). Nomes têm até 40 caracteres. As regras completas estão em `database.rules.json`.

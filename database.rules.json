@@ -36,6 +36,7 @@
         ".validate": "newData.hasChildren(['fase', 'jogo'])",
         "fase": { ".validate": "newData.isString() && newData.val().matches(/^(abre|jogo|fim)$/)" },
         "jogo": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0" },
+        "campeao": { ".validate": "newData.isString() && newData.val().matches(/^(ac|ae|am|vm)$/)" },
         "$outro": { ".validate": false }
       },
       "relogio": {
@@ -46,10 +47,11 @@
       },
       "gols": {
         "$id": {
-          ".validate": "newData.hasChildren(['jogo', 'time', 'autor', 'seg'])",
+          ".validate": "newData.hasChildren(['jogo', 'time', 'seg']) && (newData.child('contra').val() === true ? !newData.child('passe').exists() : newData.child('autor').exists())",
           "jogo": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0" },
           "time": { ".validate": "newData.isString() && newData.val().matches(/^(ac|ae|am|vm)$/)" },
           "autor": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+          "contra": { ".validate": "newData.isBoolean()" },
           "passe": { ".validate": "newData.isString() && newData.val().length <= 40" },
           "seg": { ".validate": "newData.isNumber() && newData.val() >= 0" },
           "$outro": { ".validate": false }

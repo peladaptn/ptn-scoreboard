@@ -50,10 +50,16 @@
 - O escudo saiu do rodapé da tabela, dos gols e das assistências: pequeno, não era reconhecido de longe. O canto ficou vazio, e o escudo aparece só na abertura.
 - Descartadas: as três listras do escudo em azul, inclinadas e retas.
 
+**Gol contra**
+- Vale para o time que ganhou o gol, no placar e na tabela, e não entra na artilharia nem nas assistências.
+- O sinal leva `contra: true`, em vez de um nome especial no autor, para o telão nunca confundir com um jogador.
+- A comemoração é do time que ganhou o gol, com "Gol contra" em destaque e o nome de quem fez embaixo. O nome é opcional.
+
 **Fim da noite**
 - Depois do último jogo, a primeira tela é a do campeão: cor e comemoração do time, taça e jogadores em cima; artilheiro e líder de assistências embaixo. Ela entra no revezamento com a tabela, os gols e as assistências.
 - Depois do último jogo, nenhuma tela tem rodapé, porque não há próximo jogo a anunciar. A linha da contagem desce para a borda.
-- Com final fora da tabela, o campeão é quem venceu a final. Empate na final, ou empate em todos os critérios da tabela, não mostra campeão, porque o telão não sabe quem ganhou.
+- O app de controle pode informar o campeão e encerrar a noite em qualquer jogo, porque só ele sabe de pênaltis, de outro desempate ou de uma noite que acabou antes.
+- Sem essa informação, com final fora da tabela, o campeão é quem venceu a final. Empate na final, ou empate em todos os critérios da tabela, não mostra campeão, porque o telão não sabe quem ganhou.
 
 **Três ou quatro times**
 - A noite pode ter 3 times, quando vão uns 15 jogadores. O telão mostra só os times que chegam no sinal; a espera do sorteio continua com os quatro coletes.

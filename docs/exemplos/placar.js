@@ -3,6 +3,7 @@
 //
 // noite = {id, duracao, pontos, times: {ac: {jogadores: []}, ...}, jogos: [{a, b, tabela?}]}
 // gol   = {jogo, time, autor, passe?, seg}
+// gol contra = {jogo, time, contra: true, autor?, seg}: time é quem ganha o gol; autor é o jogador do outro time
 
 const VERSAO = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const AGORA = {'.sv': 'timestamp'}; // hora do servidor, nunca a do aparelho
@@ -46,6 +47,9 @@ export function cria({set, update, remove}) {
       ...(final ? {['noite/jogos/' + final.indice]: final.jogo} : {}),
     }),
 
+    // Encerra a noite em qualquer jogo e informa o campeão: pênaltis, outro desempate ou noite interrompida
+    encerrarNoite: (jogo, campeao) => update('placar', {tela: {fase: 'fim', jogo, campeao}, relogio: {gasto: p.jogados()}}),
+
     iniciar: () => set('placar/relogio', {gasto: p.jogados(), inicio: AGORA}), // também retoma
     pausar: () => set('placar/relogio', {gasto: p.jogados()}),
     zerar: () => set('placar/relogio', {gasto: 0}),
@@ -63,7 +67,9 @@ export function cria({set, update, remove}) {
   return p;
 }
 
-const limpa = ({jogo, time, autor, passe, seg}) => ({jogo, time, autor, ...(passe ? {passe} : {}), seg: Math.floor(seg)});
+const limpa = ({jogo, time, autor, passe, contra, seg}) => ({
+  jogo, time, ...(autor ? {autor} : {}), ...(contra ? {contra: true} : passe ? {passe} : {}), seg: Math.floor(seg),
+});
 
 // A mesma conta da tabela do telão. gols = lista de gols; n = quantos jogos já terminaram
 export function tabela(noite, gols, n) {

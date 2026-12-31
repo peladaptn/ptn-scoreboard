@@ -36,7 +36,7 @@ Peça o login ao operador na primeira vez que ele abrir o app. Não deixe a senh
 | Noite | `id` (por exemplo, a data), duração do jogo, pontos por vitória e empate |
 | Time da noite | cor (`ac`, `ae`, `am`, `vm`) e jogadores |
 | Jogo | número a partir de 0, time A, time B, se conta na tabela, segundos jogados, se terminou |
-| Gol | `id` único, jogo, time, autor, passe, segundo do jogo |
+| Gol | `id` único, jogo, time que ganha o gol, autor, passe, se foi contra, segundo do jogo |
 
 - São **3 ou 4 times** por noite. Envie só os que jogam.
 - Crie o `id` do gol no momento do toque, e nunca o reaproveite para outro gol.
@@ -52,11 +52,13 @@ Peça o login ao operador na primeira vez que ele abrir o app. Não deixe a senh
 | Bola rolando | Iniciar | `iniciar()` | Relógio verde, contando |
 | Parou o jogo | Pausar, depois Iniciar | `pausar()`, `iniciar()` | Relógio cinza, depois verde |
 | Gol | Escolhe autor e passe | `gol(id, g)` | Comemoração do time e placar |
+| Gol contra | No time que ganhou o gol, escolhe quem fez contra | `gol(id, {..., contra: true})` | "Gol contra" nas cores do time que ganhou |
 | Marcou errado | Corrige ou apaga | `gol(mesmoId, g)`, `apagarGol(id)` | Placar corrigido, sem nova comemoração |
 | Acabou o tempo | Nada | | Buzina e 0:00; o telão espera o seu sinal |
 | Fim do jogo | Encerrar | `encerrarJogo(0)` | Tabela, gols e assistências, em revezamento |
 | Próximo jogo | Avançar | `irParaJogo(1)` | O jogo seguinte |
 | Fim do último jogo | Encerrar | `encerrarJogo(7)` | Campeão, artilheiro e líder de assistências |
+| Pênaltis, ou a noite acabou antes | Escolhe o campeão | `encerrarNoite(5, 'vm')` | O mesmo, com o campeão informado |
 
 O telão faz sozinho o que é visual: animações, buzina, contagem dos 10 segundos finais e troca de telas. Não envie um sinal por segundo.
 
@@ -65,7 +67,7 @@ O telão faz sozinho o que é visual: animações, buzina, contagem dos 10 segun
 1. **Entrar:** login do operador, uma vez por aparelho.
 2. **Sorteio:** times, jogadores, ordem dos jogos, duração. Botão para enviar ao telão.
 3. **Jogo:** relógio, placar, botões Iniciar, Pausar e Encerrar, e um botão grande de gol para cada time.
-4. **Gol:** autor e passe, só com os jogadores daquele time. "Sem passe" precisa ser uma opção.
+4. **Gol:** autor e passe, só com os jogadores daquele time. "Sem passe" precisa ser uma opção. No fim da lista de autores, um grupo "Gol contra" com os jogadores do outro time e a opção "Não sei quem foi". Ao escolher um deles, o passe some.
 5. **Lista de gols:** corrigir e apagar, inclusive de jogos anteriores.
 6. **Jogos e tabela:** lista da noite, com o jogo atual e os resultados.
 7. **Situação da conexão:** conectado ou não, e um botão "Atualizar o telão", que chama `sincronizar`.
@@ -85,7 +87,8 @@ O telão refaz as contas a partir dos gols. Se o seu app também mostrar a tabel
 - **Pontos:** os de `pontos`; sem esse campo, vitória 3 e empate 1.
 - **Desempate:** vitórias, saldo de gols, gols marcados.
 - **Artilharia:** gols; no empate, mais assistências; depois, quem chegou primeiro ao número. Nas assistências, a regra é a mesma, com os gols no desempate.
-- **Campeão da noite:** o líder da tabela depois do último jogo da lista. Se o último jogo tiver `tabela: false`, é quem venceu esse jogo.
+- **Gol contra:** vale no placar e na tabela para o time que ganhou o gol. Não conta na artilharia nem nas assistências. Nas estatísticas do ano, siga a mesma regra.
+- **Campeão da noite:** o que o seu app informar em `encerrarNoite`. Sem isso, o líder da tabela depois do último jogo da lista. Se o último jogo tiver `tabela: false`, é quem venceu esse jogo.
 
 ## Final ou jogo extra
 
@@ -156,15 +159,16 @@ Deixe o telão aberto em uma tela e o seu app em outra. O banco é o mesmo do pl
 - [ ] Noite com 4 times e noite com 3 times.
 - [ ] Iniciar, pausar e retomar: os dois relógios mostram o mesmo tempo.
 - [ ] Gol com passe e sem passe.
+- [ ] Gol contra, com e sem o nome: o placar sobe para o time certo e ninguém ganha gol na artilharia.
 - [ ] Corrigir o autor de um gol: o placar não muda e não há nova comemoração.
 - [ ] Apagar um gol de um jogo anterior: a tabela muda.
 - [ ] Deixar o tempo acabar: buzina, 0:00 e o telão esperando.
 - [ ] Desligar a internet do celular, marcar um gol e ligar de novo: o gol aparece uma vez só.
 - [ ] Fechar o app no meio do jogo, abrir e sincronizar: placar e relógio continuam certos.
 - [ ] Encerrar o último jogo: aparecem o campeão e os líderes.
+- [ ] Encerrar a noite antes do último jogo, informando o campeão.
 - [ ] Preparar outra noite: o telão recomeça vazio, e o histórico continua no seu app.
 
 ## Ainda sem sinal próprio
 
-- **Gol contra:** o gol exige um autor, e qualquer nome enviado entra na artilharia. Combine com o Pedro antes de implementar.
 - **Cartões, faltas e substituições:** o telão não mostra. Guarde no seu app, se precisar.

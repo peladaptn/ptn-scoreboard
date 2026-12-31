@@ -34,6 +34,7 @@ Sem configuração em `telao/config.js`, o telão roda a demonstração. Com con
 
 - 3 ou 4 times por noite, conforme quantos jogadores vão: azul claro, azul escuro, amarelo e vermelho.
 - Jogadores, lista de jogos, duração e pontuação chegam no sinal de preparar a noite.
+- Gol contra vale para o time que ganhou o gol e não conta na artilharia.
 - Desempate na tabela: vitórias, saldo e gols marcados.
 
 ## Dados que o telão espera

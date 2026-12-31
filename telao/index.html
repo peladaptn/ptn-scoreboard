@@ -49,7 +49,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .rel.zero{background:var(--navy);color:#ff5a1f}
 .ic{height:1.3em;width:auto;vertical-align:-.3em;margin-right:.25em;overflow:visible}
 .gols .ic{height:1.2em;vertical-align:-.26em}.gols .g{display:flex;align-items:center;white-space:nowrap}#l0 .g{justify-content:flex-end}.g .ic{flex:none;margin-right:.3em}.g .mi{flex:none;margin:0 .45em 0 .3em}#l0 .g .mi:last-child{margin-right:0}
-.nm{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.ps{flex-shrink:1.3}
+.nm{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.ps{flex-shrink:1.3}.ct{flex:none;font-size:.85em}
 .num.dd{font-size:calc(29*var(--u))}.lado:has(.dd){gap:calc(2.5*var(--u));padding-inline:calc(3*var(--u))}.lado:has(.dd) .g .ic[aria-label=Passe]{height:1em}
 .mais{background:var(--navy);color:#fff;border-radius:9em;padding:.12em .65em;font-size:.92em;margin-top:.15em}
 .esc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#times .esc{-webkit-line-clamp:2}
@@ -233,8 +233,9 @@ function normaliza(v){
   const f=v?.tela?.fase,ok=jogos.length&&['abre','jogo','fim'].includes(f);
   return{noite:{id:n.id,duracao:num(n.duracao,360),vitoria:n.pontos?.vitoria,empate:n.pontos?.empate,times,jogos},
     fase:ok?f:'abre',jogo:Math.max(0,Math.min(jogos.length-1,Math.floor(num(v?.tela?.jogo,0)))),
+    campeao:f==='fim'&&times[v.tela.campeao]?v.tela.campeao:null,
     inicio:num(v?.relogio?.inicio,null),gasto:Math.max(0,num(v?.relogio?.gasto,0)),
-    gols:Object.entries(v?.gols||{}).filter(([,g])=>g&&T[g.time]).map(([id,g])=>({id,jogo:g.jogo,time:g.time,autor:String(g.autor??'?'),passe:g.passe?String(g.passe):null,seg:num(g.seg,0)})).sort((a,b)=>a.jogo-b.jogo||a.seg-b.seg||(a.id<b.id?-1:1))};
+    gols:Object.entries(v?.gols||{}).filter(([,g])=>g&&T[g.time]).map(([id,g])=>({id,jogo:g.jogo,time:g.time,contra:g.contra===true,autor:String(g.autor??(g.contra===true?'':'?')),passe:g.passe&&g.contra!==true?String(g.passe):null,seg:num(g.seg,0)})).sort((a,b)=>a.jogo-b.jogo||a.seg-b.seg||(a.id<b.id?-1:1))};
 }
 const KEY=CFG?'ptn-vivo-1':'ptn-demo-2';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
@@ -249,7 +250,8 @@ const gols=(j,t)=>S.gols.filter(g=>g.jogo===j&&(!t||g.time===t));
 const forma=(k,n)=>JOGOS.slice(0,n).flatMap(([a,b,vale],i)=>{if(vale===false||k!==a&&k!==b)return[];const f=gols(i,k).length,c=gols(i,k===a?b:a).length;return[f>c?'V':f===c?'E':'D']});
 // Ordem de um ranking ('g' gols, 'a' assistências). Empate: quem tem mais no outro ranking; depois, quem chegou primeiro ao número
 const ranking=c=>{const d=c==='g'?'a':'g',m={},o=(t,n)=>m[t+n]??={t,n,g:0,a:0,ug:0,ua:0};
-  S.gols.forEach((g,i)=>{const x=o(g.time,g.autor);x.g++;x.ug=i;if(g.passe){const y=o(g.time,g.passe);y.a++;y.ua=i}});
+  S.gols.forEach((g,i)=>{if(g.contra)return; // gol contra vale no placar, mas não conta para ninguém
+    const x=o(g.time,g.autor);x.g++;x.ug=i;if(g.passe){const y=o(g.time,g.passe);y.a++;y.ua=i}});
   return Object.values(m).filter(x=>x[c]).sort((a,b)=>b[c]-a[c]||b[d]-a[d]||a['u'+c]-b['u'+c]).slice(0,5)};
 const SETA={1:['sobe','Subiu'],'-1':['desce','Desceu'],0:['igual','Manteve']};
 // Cada time comemora do seu jeito
@@ -260,8 +262,8 @@ const FX={
  am:()=>`<g class="gira" fill="#fff" opacity=".38">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 80 22)" d="M80 22 68-90H92Z"/>`).join('')}</g>`,
  vm:()=>Array.from({length:15},(_,i)=>`<path class="fogo" style="animation-delay:${-i*.23}s" fill="${i%2?'#ff8a1f':'#ff5a1f'}" opacity=".5" d="M${i*11-4} 46c-3-9 3-12 4-${20+i*7%11} 6 6 11 12 8 ${20+i*7%11}Z"/>`).join('')};
 let vez=0,tv,prazo=0;const TROCA=10000;
-// Campeão, só depois do último jogo: quem venceu a final (jogo que não conta na tabela) ou o líder da tabela. Empate em tudo: ninguém
-function campeao(){const n=JOGOS.length,J=JOGOS[n-1];if(S.fase!=='fim'||S.jogo!==n-1||!J)return null;
+// Campeão: o que o outro app informar, e isso encerra a noite em qualquer jogo. Sem ele, só depois do último jogo: quem venceu a final (jogo que não conta na tabela) ou o líder da tabela. Empate em tudo: ninguém
+function campeao(){const n=JOGOS.length,J=JOGOS[n-1];if(S.fase==='fim'&&S.campeao)return S.campeao;if(S.fase!=='fim'||S.jogo!==n-1||!J)return null;
   if(J[2]===false){const x=gols(n-1,J[0]).length,y=gols(n-1,J[1]).length;return x>y?J[0]:y>x?J[1]:null}
   const[a,b]=tabela(n),v=o=>[o.p,o.v,o.gp-o.gc,o.gp].join();return b&&v(a)===v(b)?null:a.k}
 // Depois do jogo: tabela, gols e assistências; no fim da noite, o campeão vem antes. Ranking vazio é pulado
@@ -340,12 +342,12 @@ function toca(a){const t=a.currentTime+.02,f=a.createBiquadFilter(),g=a.createGa
   for(const h of[311,313,370,466,468]){const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(h*.94,t);o.frequency.linearRampToValueAtTime(h,t+.09);o.connect(f);o.start(t);o.stop(t+2.05)}}
 function buzina(){if(som?.state==='running')try{toca(som)}catch{}}
 function pinta(){
-  usa();const J=JOGOS[S.jogo]||[],fim=S.fase==='fim',ultimo=S.jogo===JOGOS.length-1;
+  usa();const J=JOGOS[S.jogo]||[],fim=S.fase==='fim',ultimo=S.jogo===JOGOS.length-1||fim&&!!S.campeao;
   mostra();const comeca=!S.gasto&&!S.inicio&&!gols(S.jogo).length;
   $('qual').textContent=`jogo ${S.jogo+1} de ${JOGOS.length}`;
   if(!J.length)$('b-g0').disabled=$('b-g1').disabled=true;
   J.slice(0,2).forEach((k,i)=>{const g=gols(S.jogo,k),v=(g.length>3?g.slice(-2):[...g]).reverse(),l=$('l'+i);l.style.backgroundColor=T[k].c;l.style.color=T[k].t;
-    l.innerHTML=`<div><div class="nome">${T[k].n}</div><div class="gols">${comeca?`<div class="esc">${T[k].j.map(n=>esc(corta(n,16))).join(', ')}</div>`:''}${v.map(x=>`<div class="g">${ic('bola','Gol')}<b class="nm">${esc(x.autor)}</b><b class="mi">${Math.floor(x.seg/60)+1}'</b>${x.passe?`${ic('passe','Passe')}<span class="nm ps">${esc(x.passe)}</span>`:''}</div>`).join('')}${g.length>3?`<div class="g"><b class="mais">+${g.length-2} gols</b></div>`:''}</div></div><div class="num${g.length>9?' dd':''}">${g.length}</div>`;
+    l.innerHTML=`<div><div class="nome">${T[k].n}</div><div class="gols">${comeca?`<div class="esc">${T[k].j.map(n=>esc(corta(n,16))).join(', ')}</div>`:''}${v.map(x=>`<div class="g">${ic('bola','Gol')}<b class="nm">${esc(x.autor||'Gol contra')}</b>${x.contra&&x.autor?'<span class="ct">(contra)</span>':''}<b class="mi">${Math.floor(x.seg/60)+1}'</b>${x.passe?`${ic('passe','Passe')}<span class="nm ps">${esc(x.passe)}</span>`:''}</div>`).join('')}${g.length>3?`<div class="g"><b class="mais">+${g.length-2} gols</b></div>`:''}</div></div><div class="num${g.length>9?' dd':''}">${g.length}</div>`;
     $('b-g'+i).textContent='Gol do '+T[k].n.toLowerCase();$('b-g'+i).disabled=S.fase!=='jogo'});
   $('prox').innerHTML=ultimo?'Último jogo da noite':ic('prox-i','Próximo jogo','margin-right:.6em')+par(S.jogo+1);
   const abre=S.fase==='abre';$('rodape').hidden=!!JOGOS.length;
@@ -360,7 +362,7 @@ function pinta(){
   relogio();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
 }
 function festa(g){const e=$('gol'),t=T[g.time];e.style.backgroundColor=t.c;e.style.color=t.t;
-  const n=[...corta(g.autor,18)];e.innerHTML=`<svg class="fx" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FX[g.time]()}</svg><div class="quem">${ic('bola-g')}<strong style="font-size:calc(${Math.min(22,122/(n.length*.72)).toFixed(1)}*var(--u))">${n.map((c,i)=>`<i style="animation-delay:${i*35}ms">${esc(c)}</i>`).join('')}</strong></div><span>${g.passe?ic('passe')+'Passe de '+esc(g.passe):'Gol do '+t.n.toLowerCase()}</span>`;
+  const n=[...g.contra?'Gol contra':corta(g.autor,18)];e.innerHTML=`<svg class="fx" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FX[g.time]()}</svg><div class="quem">${ic('bola-g')}<strong style="font-size:calc(${Math.min(22,122/(n.length*.72)).toFixed(1)}*var(--u))">${n.map((c,i)=>`<i style="animation-delay:${i*35}ms">${esc(c)}</i>`).join('')}</strong></div><span>${g.contra?(g.autor?`De ${esc(g.autor)}, a`:'A')+' favor do '+t.n.toLowerCase():g.passe?ic('passe')+'Passe de '+esc(g.passe):'Gol do '+t.n.toLowerCase()}</span>`;
   e.hidden=false;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(tg);tg=setTimeout(()=>e.hidden=true,4000)}
 const some=()=>{clearTimeout(tg);$('gol').hidden=true};
 function marca(i){const k=JOGOS[S.jogo][i],js=T[k].j,a=js[Math.random()*js.length|0],o=js.filter(x=>x!==a),p=Math.random()<.7?o[Math.random()*o.length|0]:null;
@@ -396,7 +398,7 @@ if(CFG)vivo();else{addEventListener('hashchange',modo);modo()}
 // Ao vivo: só lê /placar e reage ao que mudou
 let festaId=null;
 function recebe(v,primeira){
-  const A=S,N=normaliza(v),trocou=!primeira&&(N.fase!==A.fase||N.jogo!==A.jogo||N.noite.id!==A.noite.id);
+  const A=S,N=normaliza(v),trocou=!primeira&&(N.fase!==A.fase||N.jogo!==A.jogo||N.campeao!==(A.campeao||null)||N.noite.id!==A.noite.id);
   const novos=N.gols.filter(g=>g.jogo===N.jogo&&!A.gols.some(x=>x.id===g.id));
   S=N;usa();
   // No zero, a buzina toca uma vez, mesmo se o outro app parar o relógio no mesmo instante; ao abrir ou trocar de tela, não
