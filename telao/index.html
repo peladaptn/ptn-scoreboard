@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ptn-scoreboard</title>
-<meta name="claude:search" content="Telão de placar para uma noite de futsal, feito para monitor ou TV. Mostra em destaque o cronômetro regressivo de 6 minutos, o placar, autores dos gols, passes e o próximo jogo, a escalação antes de cada partida, e alterna tabela e artilheiros entre os jogos. Traz botões de teste para simular gols e encerrar jogos. Abre a noite com o escudo e os quatro times. O fundo do relógio esvazia conforme o tempo passa. Placar eletrônico, scoreboard, pelada.">
+<meta name="claude:search" content="Telão de placar para uma noite de futsal, feito para monitor ou TV. Mostra em destaque o cronômetro regressivo de 6 minutos, o placar, autores dos gols, passes e o próximo jogo, a escalação antes de cada partida, e alterna tabela, gols e assistências entre os jogos, com o líder em dourado. Traz botões de teste para simular gols e encerrar jogos. Abre a noite com o escudo e os quatro times. O fundo do relógio esvazia conforme o tempo passa. Placar eletrônico, scoreboard, pelada.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Bungee&family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Sofia+Sans:wght@400;600;800;900&display=swap">
 <style>
@@ -72,6 +72,12 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 #tabela td,#artil td{padding:0 calc(2*var(--u));text-align:center;font-weight:600;font-family:"Sofia Sans",sans-serif}
 #tabela th:first-child,.tela .t,#tabela td:first-child,#artil th:first-child,#artil td:first-child{text-align:left;padding-left:calc(4*var(--u))}
 #tabela .t,#artil .t{font:900 calc(7.6*var(--u))/1.1 Anybody,"Arial Black",sans-serif;font-stretch:90%}#tabela .t{font:400 calc(7.2*var(--u))/1.1 Bungee,"Arial Black",sans-serif}#tabela td:first-child,#artil td:first-child{font:900 calc(12*var(--u))/.9 "Sofia Sans Extra Condensed",Impact,sans-serif}
+/* Gols e assistências: uma tabela para cada, sempre com 5 linhas; o líder é dourado metálico, com o time no colete */
+#artil table{table-layout:fixed}.c1{width:calc(14*var(--u))}.c3{width:calc(48*var(--u))}#artil th .ic{height:1.7em;vertical-align:-.5em}
+#artil .t{font-size:calc(8.6*var(--u));white-space:nowrap}#artil .t .cx{max-width:100%}#artil .t .ic{height:1.25em}
+#linhas2 td.p{font:900 calc(13*var(--u))/.9 "Sofia Sans Extra Condensed",Impact,sans-serif}
+#linhas2 .ouro{color:var(--navy);background:linear-gradient(100deg,#9a6410,#d99f26 18%,#fff3c4 42%,#f0c453 56%,#b67a14 82%,#8a560c);border-bottom:calc(1.2*var(--u)) solid var(--escudo)}
+#linhas2 .ouro .t{font-size:calc(10.5*var(--u))}#linhas2 .ouro td.p{font-size:calc(17*var(--u))}#linhas2 .vazio{background:none}
 #linhas tr,#linhas2 tr{animation:linha .4s cubic-bezier(.2,.9,.3,1) backwards}@keyframes linha{from{transform:translateX(-100%)}}
 #tabela .p,#artil .p{font-weight:800;font-size:1.25em}
 .tela .t{padding-left:0!important;text-align:left!important}#gol{position:relative}#tabela td:first-child,#artil td:first-child{width:1.2em}
@@ -145,8 +151,8 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
     <table><thead><tr><th colspan="3">Time<th>P<th>J<th>SG<th><svg class="ic" viewBox="0 0 48 48" role="img" aria-label="Gols marcados" style="margin:0;height:1.4em"><use href="#bola"/></svg><th>Campanha</tr></thead><tbody id="linhas"></tbody></table>
     <div class="faixa prox"><span id="prox2"></span><img src="escudo.svg" alt="Escudo da Patronato"></div>
   </section>
-  <section class="tela" id="artil" aria-label="Artilheiros da noite" hidden>
-    <table><thead><tr><th colspan="2">Jogador<th><svg class="ic" viewBox="0 0 48 48" role="img" aria-label="Gols"><use href="#bola"/></svg>Gols<th><svg class="ic" viewBox="0 0 82 48" role="img" aria-label="Passes"><use href="#passe"/></svg>Passes</tr></thead><tbody id="linhas2"></tbody></table>
+  <section class="tela" id="artil" hidden>
+    <table><colgroup><col class="c1"><col><col class="c3"></colgroup><thead><tr><th colspan="2">Jogador<th id="oque"></tr></thead><tbody id="linhas2"></tbody></table>
     <div class="faixa prox"><span id="prox3"></span><img src="escudo.svg" alt="Escudo da Patronato"></div>
   </section>
   <div id="aviso" role="status" hidden></div>
@@ -172,7 +178,7 @@ button:disabled{opacity:.35;cursor:default}
   <div class="bt">
     <button id="b-ini">Iniciar</button><button id="b-g0"></button><button id="b-g1"></button>
     <button id="b-desf">Desfazer gol</button><button id="b-dez">Pular para 0:10</button>
-    <button id="b-enc">Encerrar jogo</button><button id="b-tro">Ver artilheiros</button><button id="b-buz">Testar buzina</button><button id="b-zero">Recomeçar a noite</button>
+    <button id="b-enc">Encerrar jogo</button><button id="b-tro">Ver gols</button><button id="b-buz">Testar buzina</button><button id="b-zero">Recomeçar a noite</button>
   </div>
 </section>
 <script src="config.js"></script>
@@ -217,9 +223,10 @@ let som,tocou=false,ultTim=0,tg;
 const gasto=()=>Math.min(DUR,S.gasto+(S.inicio?Math.max(0,agora()-S.inicio)/1000:0));
 const gols=(j,t)=>S.gols.filter(g=>g.jogo===j&&(!t||g.time===t));
 const forma=(k,n)=>JOGOS.slice(0,n).flatMap(([a,b,vale],i)=>{if(vale===false||k!==a&&k!==b)return[];const f=gols(i,k).length,c=gols(i,k===a?b:a).length;return[f>c?'V':f===c?'E':'D']});
-const artilharia=()=>{const m={};const o=(t,n)=>m[t+n]??={t,n,g:0,a:0};
-  for(const g of S.gols){o(g.time,g.autor).g++;if(g.passe)o(g.time,g.passe).a++}
-  return Object.values(m).filter(x=>x.g).sort((a,b)=>b.g-a.g||b.a-a.a||a.n.localeCompare(b.n)).slice(0,5)};
+// Ordem de um ranking ('g' gols, 'a' assistências). Empate: quem tem mais no outro ranking; depois, quem chegou primeiro ao número
+const ranking=c=>{const d=c==='g'?'a':'g',m={},o=(t,n)=>m[t+n]??={t,n,g:0,a:0,ug:0,ua:0};
+  S.gols.forEach((g,i)=>{const x=o(g.time,g.autor);x.g++;x.ug=i;if(g.passe){const y=o(g.time,g.passe);y.a++;y.ua=i}});
+  return Object.values(m).filter(x=>x[c]).sort((a,b)=>b[c]-a[c]||b[d]-a[d]||a['u'+c]-b['u'+c]).slice(0,5)};
 const SETA={1:['sobe','Subiu'],'-1':['desce','Desceu'],0:['igual','Manteve']};
 // Cada time comemora do seu jeito
 const onda=(y,c,o)=>`<path class="${c}" fill="#fff" opacity="${o}" d="M-40 ${y}${'q10 -7 20 0t20 0'.repeat(7)}V50H-40Z"/>`;
@@ -229,8 +236,18 @@ const FX={
  am:()=>`<g class="gira" fill="#fff" opacity=".38">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 80 22)" d="M80 22 68-90H92Z"/>`).join('')}</g>`,
  vm:()=>Array.from({length:15},(_,i)=>`<path class="fogo" style="animation-delay:${-i*.23}s" fill="${i%2?'#ff8a1f':'#ff5a1f'}" opacity=".5" d="M${i*11-4} 46c-3-9 3-12 4-${20+i*7%11} 6 6 11 12 8 ${20+i*7%11}Z"/>`).join('')};
 let vez=0,tv;
-function mostra(){const f=S.fase==='fim';$('abre').hidden=S.fase!=='abre';$('jogo').hidden=S.fase!=='jogo';$('tabela').hidden=!f||vez===1;$('artil').hidden=!f||vez===0;$('b-tro').textContent=vez?'Ver tabela':'Ver artilheiros';$('b-tro').disabled=!f}
-function roda(){clearInterval(tv);if(S.fase==='fim')tv=setInterval(()=>{vez^=1;mostra()},10000)}
+// Depois do jogo: tabela, gols e assistências. Ranking vazio é pulado
+const NOMES={t:'tabela',g:'gols',a:'assistências'};
+const telas=()=>['t',...['g','a'].filter(c=>ranking(c).length)];
+function mostra(){const f=S.fase==='fim',l=telas();vez%=l.length;const q=l[vez];
+  $('abre').hidden=S.fase!=='abre';$('jogo').hidden=S.fase!=='jogo';$('tabela').hidden=!f||q!=='t';$('artil').hidden=!f||q==='t';
+  if(f&&q!=='t')rankingNaTela(q);
+  $('b-tro').textContent='Ver '+NOMES[l[(vez+1)%l.length]];$('b-tro').disabled=!f||l.length<2}
+function rankingNaTela(c){const l=ranking(c);$('artil').setAttribute('aria-label',c==='g'?'Gols da noite':'Assistências da noite');
+  $('oque').innerHTML=c==='g'?ic('bola')+'Gols':ic('passe')+'Assistências';
+  $('linhas2').innerHTML=Array.from({length:5},(_,i)=>{const o=l[i];if(!o)return'<tr class="vazio"><td>&nbsp;<td><td></tr>';
+    return`<tr ${i?`style="background-color:${T[o.t].c};color:${T[o.t].t};animation-delay:${i*90}ms"`:'class="ouro"'}><td>${i+1}<td class="t"><span class="cx">${i?'':ic('colete',T[o.t].n,`color:${T[o.t].c}`)}${esc(o.n)}</span><td class="p">${o[c]}</tr>`}).join('')}
+function roda(){clearInterval(tv);if(S.fase==='fim')tv=setInterval(()=>{vez++;mostra()},10000)}
 function varre(){const J=JOGOS[S.jogo]||['ac','ae'],e=$('varre');[T[J[0]].c,'#fff',T[J[1]].c].forEach((c,i)=>e.children[i].style.background=c);e.classList.remove('on');void e.offsetWidth;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1250)}
 const corta=(t,n)=>[...t].length>n?[...t].slice(0,n-1).join('').trim()+'…':t;
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -289,7 +306,6 @@ function pinta(){
   if(fim){
     const n=S.jogo+1,antes=tabela(n-1).map(o=>o.k);
     $('linhas').innerHTML=tabela(n).map((o,i)=>`<tr style="background-color:${T[o.k].c};color:${T[o.k].t};animation-delay:${i*90}ms"><td>${i+1}<td class="sobe">${n>1?ic(...SETA[Math.sign(antes.indexOf(o.k)-i)]):''}<td class="t">${ultimo&&!i&&J[2]!==false?ic('taca','Campeão'):''}${T[o.k].n}<td class="p">${o.p}<td>${o.j}<td>${o.gp-o.gc>0?'+':''}${o.gp-o.gc}<td>${o.gp}<td>${forma(o.k,n).map(f=>`<span class="f ${f}">${f}</span>`).join('')}</tr>`).join('');
-    $('linhas2').innerHTML=artilharia().map((o,i)=>`<tr style="background-color:${T[o.t].c};color:${T[o.t].t};animation-delay:${i*90}ms"><td>${i+1}<td class="t"><span class="cx">${esc(o.n)}</span>${i?'':ic('chuteira','Artilheiro','margin:0 0 0 .4em')}<td class="p">${o.g}<td>${o.a}</tr>`).join('');
     $('prox2').innerHTML=$('prox3').innerHTML=ultimo?'Fim da noite':ic('prox-i','Próximo jogo','margin-right:.6em')+par(S.jogo+1)}
   $('b-ini').textContent=S.inicio?'Pausar':'Iniciar';$('b-ini').disabled=$('b-dez').disabled=S.fase!=='jogo';
   $('b-desf').disabled=S.fase!=='jogo'||!gols(S.jogo).length;
@@ -308,7 +324,7 @@ $('b-g0').onclick=()=>marca(0);$('b-g1').onclick=()=>marca(1);
 $('b-desf').onclick=()=>{const i=S.gols.findLastIndex(g=>g.jogo===S.jogo);if(i>=0)S.gols.splice(i,1);some();pinta()};
 $('b-dez').onclick=()=>{S.gasto=DUR-10;if(S.inicio)S.inicio=agora();tocou=false;pinta()};
 $('b-buz').onclick=()=>{destrava();som?.resume().then(buzina)};
-$('b-tro').onclick=()=>{vez^=1;mostra();roda()};
+$('b-tro').onclick=()=>{vez++;mostra();roda()};
 $('b-enc').onclick=()=>{some();vez=0;if(!JOGOS.length)S.noite=DEMO;else if(S.fase==='jogo'){para();S.fase='fim'}else{if(S.fase==='fim')S.jogo++;S.fase='jogo';S.gasto=0;S.inicio=null;tocou=false}varre();setTimeout(pinta,430);roda()};
 $('b-zero').onclick=()=>{some();S={noite:{duracao:360,times:{},jogos:[]},jogo:0,fase:'abre',inicio:null,gasto:0,gols:[]};vez=0;tocou=false;pinta();roda()};
 const sai=()=>{td.forEach(clearTimeout);td=[];document.body.classList.remove('cheia');$('ctl').hidden=false};

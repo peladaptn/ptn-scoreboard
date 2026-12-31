@@ -77,7 +77,7 @@ PUT /placar
 |---|---|
 | `abre` | escudo e os times da noite; sem noite preparada, "Aguardando sorteio" |
 | `jogo` | relógio e placar do jogo indicado |
-| `fim` | tabela e artilheiros, alternando a cada 10 segundos |
+| `fim` | tabela, gols e assistências, trocando a cada 10 segundos; sem gols ou sem passes, a tela correspondente é pulada |
 
 Ir para um jogo, com o relógio zerado:
 
