@@ -27,7 +27,17 @@ PUT https://SEU-PROJETO-default-rtdb.firebaseio.com/placar/relogio.json?auth=ID_
 
 Times: `ac` (azul claro), `ae` (azul escuro), `am` (amarelo), `vm` (vermelho). Os jogos são numerados a partir de 0.
 
+### Aguardar o sorteio
+
+Envie ao chegar na quadra. Apaga a noite anterior, e o telão mostra "Aguardando sorteio" até receber os times.
+
+```
+DELETE /placar
+```
+
 ### Preparar a noite
+
+Envie assim que o sorteio sair: o telão troca a espera pelos times.
 
 Substitui tudo, inclusive os gols da noite anterior.
 
@@ -65,7 +75,7 @@ PUT /placar
 
 | `fase` | O que o telão mostra |
 |---|---|
-| `abre` | escudo e os times da noite |
+| `abre` | escudo e os times da noite; sem noite preparada, "Aguardando sorteio" |
 | `jogo` | relógio e placar do jogo indicado |
 | `fim` | tabela e artilheiros, alternando a cada 10 segundos |
 

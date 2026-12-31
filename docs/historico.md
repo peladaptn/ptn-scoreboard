@@ -34,6 +34,9 @@
 - Buzina de 2 segundos quando o cronômetro zera. O navegador só libera som depois de um toque ou de uma tecla no aparelho do telão; fora do jogo, um aviso lembra disso.
 - Rosa, roxo e vermelho só no número foram testados no protótipo e não escolhidos.
 
+**Aguardando sorteio**
+- Sem noite preparada, a abertura mostra os quatro coletes e "Aguardando sorteio". Quando os times chegam, eles entram no lugar. `DELETE /placar` volta para essa espera.
+
 **Testes**
 - Telão e simulador juntos, em um banco local: noites de 8 e de 16 jogos, pausa, recarga, reenvio e desfazer gol.
 - Regras de acesso: 16 casos, incluindo anônimo, conta fora da lista e dados fora do formato.

@@ -101,7 +101,9 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .fx .pisca{animation:pisca 1.1s ease-in-out infinite alternate}@keyframes pisca{from{opacity:.25}}
 .fx .fogo{transform-origin:0 44px;animation:fogo .7s ease-in-out infinite alternate}@keyframes fogo{from{transform:scaleY(.72)}}
 .prox{background:#fff;color:var(--navy)}
-#times .espera{background:none;font-size:calc(5*var(--u));font-weight:600;animation:none}
+#times .espera{background:none;animation:none;justify-items:center;gap:calc(6*var(--u));font:900 calc(8*var(--u))/1.1 Anybody,"Arial Black",sans-serif;text-align:center}
+.espera p{display:flex;gap:calc(3*var(--u));margin:0}.espera .ic{height:calc(17*var(--u));margin:0;animation:pula 2s ease-in-out infinite}
+@keyframes pula{0%,30%,100%{transform:none}15%{transform:translateY(-22%)}}
 #aviso{position:absolute;z-index:6;top:calc(2*var(--u));right:calc(2*var(--u));padding:.35em .8em;border-radius:9em;background:#fff;color:var(--navy);border:calc(.5*var(--u)) solid var(--navy);font-size:calc(3.4*var(--u));line-height:1.2;font-weight:700}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -282,12 +284,13 @@ function pinta(){
   usa();const J=JOGOS[S.jogo]||[],fim=S.fase==='fim',ultimo=S.jogo===JOGOS.length-1;
   mostra();const comeca=!S.gasto&&!S.inicio&&!gols(S.jogo).length;
   $('qual').textContent=`jogo ${S.jogo+1} de ${JOGOS.length}`;
+  if(!J.length)$('b-g0').disabled=$('b-g1').disabled=true;
   J.slice(0,2).forEach((k,i)=>{const g=gols(S.jogo,k),v=(g.length>3?g.slice(-2):[...g]).reverse(),l=$('l'+i);l.style.backgroundColor=T[k].c;l.style.color=T[k].t;
     l.innerHTML=`<div><div class="nome">${T[k].n}</div><div class="gols">${comeca?`<div class="esc">${T[k].j.map(n=>esc(corta(n,16))).join(', ')}</div>`:''}${v.map(x=>`<div class="g">${ic('bola','Gol')}<b class="nm">${esc(x.autor)}</b><b class="mi">${Math.floor(x.seg/60)+1}'</b>${x.passe?`${ic('passe','Passe')}<span class="nm ps">${esc(x.passe)}</span>`:''}</div>`).join('')}${g.length>3?`<div class="g"><b class="mais">+${g.length-2} gols</b></div>`:''}</div></div><div class="num${g.length>9?' dd':''}">${g.length}</div>`;
     $('b-g'+i).textContent='Gol do '+T[k].n.toLowerCase();$('b-g'+i).disabled=S.fase!=='jogo'});
   $('prox').innerHTML=ultimo?'Último jogo da noite':ic('prox-i','Próximo jogo','margin-right:.6em')+par(S.jogo+1);
   const abre=S.fase==='abre';
-  if(abre){$('times').innerHTML=!JOGOS.length?'<div class="espera">Aguardando os times da noite</div>':Object.keys(S.noite.times).map(k=>T[k]).map((t,i)=>`<div style="background-color:${t.c};color:${t.t};animation-delay:${200+i*110}ms"><span class="nome">${t.n}</span><span class="esc">${t.j.map(n=>esc(corta(n,16))).join(', ')}</span></div>`).join('')}
+  if(abre){$('times').innerHTML=!JOGOS.length?`<div class="espera"><p>${Object.keys(T).map((k,i)=>ic('colete','',`color:${T[k].c};animation-delay:${i*.25}s`)).join('')}</p>Aguardando sorteio</div>`:Object.keys(S.noite.times).map(k=>T[k]).map((t,i)=>`<div style="background-color:${t.c};color:${t.t};animation-delay:${200+i*110}ms"><span class="nome">${t.n}</span><span class="esc">${t.j.map(n=>esc(corta(n,16))).join(', ')}</span></div>`).join('')}
   if(fim){$('ttab').textContent=ultimo?'Classificação final':'Tabela';
     $('ult').innerHTML=`${nt(J[0])} ${gols(S.jogo,J[0]).length} x ${gols(S.jogo,J[1]).length} ${nt(J[1])}`;
     const n=S.jogo+1,antes=tabela(n-1).map(o=>o.k);
@@ -296,7 +299,7 @@ function pinta(){
     $('prox2').innerHTML=$('prox3').innerHTML=ultimo?'Fim da noite':ic('prox-i','Próximo jogo','margin-right:.6em')+par(S.jogo+1)}
   $('b-ini').textContent=S.inicio?'Pausar':'Iniciar';$('b-ini').disabled=$('b-dez').disabled=S.fase!=='jogo';
   $('b-desf').disabled=S.fase!=='jogo'||!gols(S.jogo).length;
-  $('b-enc').textContent=abre?'Começar o jogo 1':fim?'Ir para o próximo jogo':'Encerrar jogo';$('b-enc').disabled=fim&&ultimo;
+  $('b-enc').textContent=abre?JOGOS.length?'Começar o jogo 1':'Fazer o sorteio':fim?'Ir para o próximo jogo':'Encerrar jogo';$('b-enc').disabled=fim&&ultimo;
   relogio();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
 }
 function festa(g){const e=$('gol'),t=T[g.time];e.style.backgroundColor=t.c;e.style.color=t.t;
@@ -312,8 +315,8 @@ $('b-desf').onclick=()=>{const i=S.gols.findLastIndex(g=>g.jogo===S.jogo);if(i>=
 $('b-dez').onclick=()=>{S.gasto=DUR-10;if(S.inicio)S.inicio=agora();tocou=false;pinta()};
 $('b-buz').onclick=()=>{destrava();som?.resume().then(buzina)};
 $('b-tro').onclick=()=>{vez^=1;mostra();roda()};
-$('b-enc').onclick=()=>{some();vez=0;if(S.fase==='jogo'){para();S.fase='fim'}else{if(S.fase==='fim')S.jogo++;S.fase='jogo';S.gasto=0;S.inicio=null;tocou=false}varre();setTimeout(pinta,430);roda()};
-$('b-zero').onclick=()=>{some();S={noite:DEMO,jogo:0,fase:'abre',inicio:null,gasto:0,gols:[]};vez=0;tocou=false;pinta();roda()};
+$('b-enc').onclick=()=>{some();vez=0;if(!JOGOS.length)S.noite=DEMO;else if(S.fase==='jogo'){para();S.fase='fim'}else{if(S.fase==='fim')S.jogo++;S.fase='jogo';S.gasto=0;S.inicio=null;tocou=false}varre();setTimeout(pinta,430);roda()};
+$('b-zero').onclick=()=>{some();S={noite:{duracao:360,times:{},jogos:[]},jogo:0,fase:'abre',inicio:null,gasto:0,gols:[]};vez=0;tocou=false;pinta();roda()};
 const sai=()=>{td.forEach(clearTimeout);td=[];document.body.classList.remove('cheia');$('ctl').hidden=false};
 $('b-cheia').onclick=()=>{document.body.classList.add('cheia');$('ctl').hidden=true;try{document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}};
 $('tv').onclick=()=>{if(CFG){document.documentElement.requestFullscreen?.()?.catch(()=>{});return}if(!document.body.classList.contains('cheia'))return;if(location.hash)history.replaceState(null,'',location.pathname+location.search);sai();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
@@ -323,9 +326,9 @@ setInterval(relogio,200);pinta();roda();
 // #tv abre direto em tela cheia e roda uma noite de demonstração sozinha
 let td=[];
 function demo(){td.forEach(clearTimeout);td=[];const c=i=>$(i).click();let t=0;const d=(s,f)=>{t+=s;td.push(setTimeout(f,t*1000))};
-  c('b-zero');d(7,()=>c('b-enc'));
+  c('b-zero');d(6,()=>c('b-enc'));d(8,()=>c('b-enc'));
   const jogo=ult=>{d(5,()=>c('b-ini'));for(const g of[0,1,0,0,0,1])d(8,()=>c('b-g'+g));d(8,()=>c('b-dez'));d(14,()=>c('b-enc'));if(ult)d(24,demo);else d(24,()=>c('b-enc'))};
-  JOGOS.forEach((_,i)=>jogo(i===JOGOS.length-1))}
+  DEMO.jogos.forEach((_,i)=>jogo(i===DEMO.jogos.length-1))}
 function modo(){if(location.hash==='#tv'){document.body.classList.add('cheia');$('ctl').hidden=true;demo()}else{td.forEach(clearTimeout);td=[]}}
 if(CFG)vivo();else{addEventListener('hashchange',modo);modo()}
 // Ao vivo: só lê /placar e reage ao que mudou

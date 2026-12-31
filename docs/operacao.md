@@ -4,7 +4,7 @@
 
 1. Abra https://ptn-scoreboard.vercel.app no navegador da TV.
 2. Clique uma vez na tela. Isso abre em tela cheia e libera a buzina: o navegador só toca som depois de um clique.
-3. Sem nenhuma noite preparada, o telão mostra "Aguardando os times da noite".
+3. Sem nenhuma noite preparada, o telão mostra "Aguardando sorteio". Para voltar a essa tela antes de uma nova noite, o outro app limpa o placar.
 
 Se a internet cair, o relógio continua contando e, depois de 5 segundos, aparece "Sem conexão". Quando ela volta, o telão se atualiza sozinho.
 
