@@ -20,10 +20,11 @@ body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:500 16px/
 body.cheia{overflow:hidden;background:var(--navy)}
 body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio:auto;z-index:5}
 .tv{font-family:Anybody,sans-serif;font-stretch:78%}.tm{font:400 .92em/1 Bungee,sans-serif}
-.tv *{--u:min(1cqh,.5625cqw)}
+/* Padrão de boxes: toda faixa de topo e rodapé tem --faixa de altura; a margem interna é de 4u */
+.tv *{--u:min(1cqh,.5625cqw);--faixa:calc(11*var(--u))}
 .tela{position:absolute;inset:0;display:grid}
-#jogo{grid-template-rows:minmax(0,56fr) minmax(0,35fr) auto;gap:calc(1*var(--u)) 0}
-.faixa{display:flex;justify-content:space-between;align-items:center;gap:calc(3*var(--u));padding:calc(2*var(--u)) calc(4*var(--u));font-size:calc(4.6*var(--u));line-height:1.15;font-weight:600}
+#jogo{grid-template-rows:minmax(0,48fr) minmax(0,39fr) var(--faixa);gap:calc(1*var(--u)) 0}
+.faixa{display:flex;justify-content:space-between;align-items:center;gap:calc(3*var(--u));height:var(--faixa);padding:0 calc(4*var(--u));font-size:calc(4.6*var(--u));line-height:1.15;font-weight:600}
 .lados{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);position:relative}
 .lados{gap:calc(1*var(--u))}
 .lado,#gol,#linhas tr,#linhas2 tr{background-image:radial-gradient(circle at center,rgb(13 14 17/.13) 28%,transparent 30%);background-size:calc(1.7*var(--u)) calc(1.7*var(--u))}
@@ -34,7 +35,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .gols{font-size:calc(4.4*var(--u));line-height:1.15;margin-top:calc(1*var(--u))}
 .gols b{font-weight:800}
 .rel{position:relative;display:grid;place-items:center;background:var(--navy);color:#fff;overflow:hidden}
-.rel b{font:900 calc(71*var(--u))/.8 "Sofia Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.rel b{font:900 calc(58*var(--u))/.8 "Sofia Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #fill{position:absolute;inset:0;background:#48494c;transform-origin:left;transition:transform .25s linear}
 .rel b{position:relative;display:flex}
 .d{position:relative;display:block;width:.6em;height:.8em;overflow:hidden;text-align:center}.d.s{width:.32em}
@@ -77,7 +78,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .f{display:inline-grid;place-items:center;width:calc(7*var(--u));height:calc(7*var(--u));margin:0 calc(.5*var(--u));border-radius:50%;font-size:calc(4.6*var(--u));font-weight:900;line-height:1;border:calc(.6*var(--u)) solid currentColor}
 .f.V{background:#fff;color:#0d0e11;border-color:#fff}.f.D{background:#0d0e11;color:#fff;border-color:#0d0e11}
 #tabela h2,#artil h2{display:flex;align-items:center;gap:calc(2.5*var(--u))}
-.prox img{height:calc(14*var(--u));margin:calc(-1*var(--u)) 0;flex:none}
+.prox img{height:calc(8.6*var(--u));flex:none}
 #abre{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
 .marca{display:grid;align-content:center;justify-items:center;gap:calc(4*var(--u))}
 .marca img{height:calc(68*var(--u));animation:chega .7s cubic-bezier(.2,1.3,.4,1)}@keyframes chega{from{transform:scale(.4);opacity:0}}
@@ -98,7 +99,6 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .fx .pisca{animation:pisca 1.1s ease-in-out infinite alternate}@keyframes pisca{from{opacity:.25}}
 .fx .fogo{transform-origin:0 44px;animation:fogo .7s ease-in-out infinite alternate}@keyframes fogo{from{transform:scaleY(.72)}}
 .prox{background:#fff;color:var(--navy)}
-.rel.lg b{font-size:calc(58*var(--u))}
 #times .espera{background:none;font-size:calc(5*var(--u));font-weight:600;animation:none}
 #aviso{position:absolute;z-index:6;top:calc(2*var(--u));right:calc(2*var(--u));padding:.35em .8em;border-radius:9em;background:#fff;color:var(--navy);border:calc(.5*var(--u)) solid var(--navy);font-size:calc(3.4*var(--u));line-height:1.2;font-weight:700}
 </style>
@@ -249,7 +249,6 @@ function tabela(n){
   return Object.values(r).sort((a,b)=>b.p-a.p||b.v-a.v||(b.gp-b.gc)-(a.gp-a.gc)||b.gp-a.gp);
 }
 function digitos(t){const e=$('tempo');
-  $('rel').classList.toggle('lg',t.length>4);
   if(e.children.length!==t.length)e.innerHTML=[...t].map(c=>`<span class="d${c===':'?' s':''}"><i>${c}</i></span>`).join('');
   [...t].forEach((c,i)=>{const d=e.children[i],v=d.lastElementChild;if(v.textContent===c)return;
     while(d.children.length>1)d.firstElementChild.remove();
