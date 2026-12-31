@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinais do ptn-scoreboard</title>
+<link rel="icon" href="/escudo.svg">
+<style>.markdown td,.markdown th,.markdown td code,.markdown th code{word-break:normal!important;overflow-wrap:normal!important}</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Esta página precisa de JavaScript. O mesmo conteúdo está em <a href="/docs/openapi.yaml">openapi.yaml</a>.</noscript>
+<script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.89.0/dist/browser/standalone.js" integrity="sha384-xe2T/vWpnA8/GyHv6E94/qAF/Ajwj9UzVI2Q5fRon0voFzu5RRIIc+3+XDsFp5zB" crossorigin="anonymous"></script>
+<script>
+// O botão de testar fica escondido de propósito: o banco é o do placar oficial. Para testar, use o simulador.
+Scalar.createApiReference('#app', {
+  url: '/docs/openapi.yaml',
+  localization: {locale: 'pt', translations: {operation: {request: 'Envio'}}},
+  defaultOpenAllTags: true,
+  hideTestRequestButton: true,
+  hideClientButton: true,
+  hideOpenInAiLinks: true,
+  showDeveloperTools: 'never',
+  telemetry: false,
+  mcp: {disabled: true},
+  agent: {disabled: true},
+  defaultHttpClient: {targetKey: 'js', clientKey: 'fetch'},
+});
+</script>
+</body>
+</html>

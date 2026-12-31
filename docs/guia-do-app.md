@@ -3,7 +3,7 @@
 Para quem faz o app que sorteia os times e registra as partidas. Ao final, cada toque no seu app aparece no telão na hora.
 
 - **Telão:** https://ptn-scoreboard.vercel.app
-- **Formato de cada sinal:** [integracao.md](integracao.md)
+- **Formato de cada sinal:** [referência interativa](https://ptn-scoreboard.vercel.app/docs/) ou [integracao.md](integracao.md)
 - **Código pronto para adaptar:** [exemplos/placar.js](exemplos/placar.js)
 - **Para ver os sinais funcionando:** [simulador](https://ptn-scoreboard-sim.vercel.app)
 

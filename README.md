@@ -12,6 +12,7 @@ Resumo do projeto para retomar em qualquer conversa. Situação em 31/12/2026.
 
 ## Documentação
 
+- [Referência interativa dos sinais](https://ptn-scoreboard.vercel.app/docs/), feita com o Scalar a partir de `telao/docs/openapi.yaml`.
 - [Como enviar sinais](docs/integracao.md): para quem faz o app que controla o placar.
 - [Como configurar o Firebase](docs/firebase.md): banco, regras e operadores.
 - [Operação e custos](docs/operacao.md): publicar, usar na TV, limites e problemas comuns.
@@ -66,6 +67,7 @@ Sem configuração em `telao/config.js`, o telão roda a demonstração. Com con
 
 - `telao/index.html`: o telão inteiro.
 - `telao/config.js`: configuração do Firebase.
+- `telao/docs/`: a referência interativa. Mudou um sinal? Atualize `openapi.yaml` junto com `docs/integracao.md` e `database.rules.json`.
 - `firebase.json` e `.firebaserc`: usados para publicar as regras.
 - `database.rules.json`: quem pode ler e escrever, e o formato aceito.
 - `telao/escudo.svg`: o escudo.

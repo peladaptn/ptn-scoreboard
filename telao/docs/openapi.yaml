@@ -1,0 +1,517 @@
+openapi: 3.1.0
+info:
+  title: Sinais do ptn-scoreboard
+  version: "2026-12-31"
+  summary: Como o app de controle comanda o telão da Pelada Patronato.
+  description: |
+    O app de controle escreve em `/placar`, no Firebase Realtime Database, e o telão reage na hora. Não há servidor nosso no meio: esta é a API HTTP do próprio Firebase, com o formato que as regras do banco aceitam.
+
+    > **O banco é o do placar oficial.** Não faça testes durante uma pelada.
+
+    ## Como funciona
+
+    - **O app de controle decide e registra tudo.** O telão só mostra.
+    - **`/placar` guarda só a noite atual.** O registro oficial é o do seu app: salve nele primeiro e depois envie o sinal.
+    - **O telão calcula o placar, a tabela e a artilharia** a partir da lista de gols. Não envie resultados prontos.
+    - **O telão conta o tempo sozinho.** Não envie um sinal por segundo.
+
+    ## Biblioteca ou HTTP
+
+    Em página web, use a biblioteca do Firebase com o [`placar.js`](https://github.com/peladaptn/ptn-scoreboard/blob/main/docs/exemplos/placar.js), que já tem todos os sinais. Ela reenvia sozinha depois de uma queda curta de internet, enquanto a página estiver aberta. As chamadas HTTP desta página servem para as outras linguagens, e nelas o reenvio é por sua conta.
+
+    | HTTP | Biblioteca |
+    |---|---|
+    | `PUT` | `set` |
+    | `PATCH` | `update` |
+    | `DELETE` | `remove` |
+    | `GET` | `get` ou `onValue` |
+
+    ## A noite, passo a passo
+
+    | Na quadra | Sinal | O telão mostra |
+    |---|---|---|
+    | Chegada | `DELETE /placar` | "Aguardando sorteio" |
+    | Sorteio feito | `PUT /placar` | Os times e os jogadores |
+    | Times em campo | `PATCH /placar`, fase `jogo` | Relógio parado e placar 0 a 0 |
+    | Bola rolando | `PUT /placar/relogio` com `inicio` | Relógio contando |
+    | Gol | `PUT /placar/gols/{id}` | Comemoração e placar |
+    | Fim do jogo | `PATCH /placar`, fase `fim` | Tabela, gols e assistências |
+    | Gol contra | `PUT /placar/gols/{id}` com `contra` | "Gol contra" nas cores do time que ganhou o gol |
+    | Fim do último jogo | `PATCH /placar`, fase `fim` | Campeão da noite e líderes |
+    | Pênaltis, ou a noite acabou antes | `PATCH /placar`, fase `fim` com `campeao` | O mesmo, com o campeão informado |
+
+    ## Times
+
+    | Código | Time |
+    |---|---|
+    | `ac` | azul claro |
+    | `ae` | azul escuro |
+    | `am` | amarelo |
+    | `vm` | vermelho |
+
+    São 3 ou 4 times por noite. Os jogos são numerados a partir de 0.
+
+    ## Ainda sem sinal
+
+    Cartões, faltas e substituições. O telão não mostra; guarde no seu app, se precisar.
+externalDocs:
+  description: Guia para fazer o app de controle
+  url: https://github.com/peladaptn/ptn-scoreboard/blob/main/docs/guia-do-app.md
+servers:
+  - url: https://ptn-scoreboard-default-rtdb.firebaseio.com
+    description: Banco oficial
+tags:
+  - name: Acesso
+    description: |
+      Ler é público. Para escrever, é preciso entrar com um usuário de operador, criado pelo Pedro. O token vale 1 hora.
+
+      Peça o login ao operador no app. Nunca deixe a senha no código, na planilha ou no GitHub.
+  - name: Noite e tela
+    description: Preparam a noite e trocam o que aparece no telão.
+  - name: Relógio
+    description: |
+      O tempo jogado é `gasto` mais o que passou desde `inicio`. Sem `inicio`, o relógio está parado.
+
+      Quando o tempo acaba, o telão para em 0:00 e toca a buzina. Encerrar o jogo continua sendo um sinal seu.
+  - name: Gols
+    description: Cada gol tem um ID criado pelo seu app. Repetir o envio com o mesmo ID não conta duas vezes.
+paths:
+  /v1/accounts:signInWithPassword:
+    servers:
+      - url: https://identitytoolkit.googleapis.com
+        description: Login do Firebase
+    post:
+      tags: [Acesso]
+      operationId: entrar
+      summary: Entrar
+      description: Troca o e-mail e a senha do operador por um `idToken`, que vai no parâmetro `auth` de cada escrita.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Chave"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, returnSecureToken]
+              properties:
+                email: {type: string, format: email}
+                password: {type: string, format: password}
+                returnSecureToken: {type: boolean, const: true, description: "Sempre `true`."}
+            example: {email: operador@exemplo.com, password: SENHA, returnSecureToken: true}
+      responses:
+        "200":
+          description: Login aceito.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  idToken: {type: string, description: Token para escrever no placar.}
+                  refreshToken: {type: string, description: Serve para renovar o acesso sem pedir a senha de novo.}
+                  expiresIn: {type: string, description: "Validade do `idToken`, em segundos."}
+                  localId: {type: string, description: UID do usuário. É o que entra na lista de operadores.}
+              example: {idToken: ID_TOKEN, refreshToken: REFRESH_TOKEN, expiresIn: "3600", localId: UID}
+        "400":
+          description: E-mail, senha ou chave errados.
+  /v1/token:
+    servers:
+      - url: https://securetoken.googleapis.com
+        description: Renovação do login do Firebase
+    post:
+      tags: [Acesso]
+      operationId: renovar
+      summary: Renovar o acesso
+      description: Gera um token novo antes de o atual vencer. A biblioteca do Firebase faz isso sozinha; por HTTP, é por sua conta, porque uma pelada pode passar de 1 hora.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Chave"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type, refresh_token]
+              properties:
+                grant_type: {type: string, const: refresh_token}
+                refresh_token: {type: string, description: O `refreshToken` recebido no login.}
+            example: {grant_type: refresh_token, refresh_token: REFRESH_TOKEN}
+      responses:
+        "200":
+          description: Token novo. Aqui os nomes dos campos vêm com `_`.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id_token: {type: string}
+                  refresh_token: {type: string}
+                  expires_in: {type: string}
+              example: {id_token: ID_TOKEN, refresh_token: REFRESH_TOKEN, expires_in: "3600"}
+        "400":
+          description: Token de renovação inválido. Peça o login de novo.
+  /placar.json:
+    get:
+      tags: [Noite e tela]
+      operationId: lerPlacar
+      summary: Ler o placar
+      description: Devolve a noite atual inteira. Não precisa de login. Sem noite preparada, a resposta é `null`.
+      security: []
+      responses:
+        "200":
+          description: Situação atual.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Placar"
+                  - type: "null"
+              examples:
+                andamento:
+                  summary: Jogo em andamento
+                  value: &andamento
+                    noite: &noite
+                      id: "2027-01-05"
+                      duracao: 360
+                      pontos: {vitoria: 3, empate: 1}
+                      times:
+                        ac: {jogadores: [Arthur, TG]}
+                        ae: {jogadores: [Marins, PL]}
+                        am: {jogadores: [Betto, André]}
+                      jogos:
+                        - {a: ac, b: ae}
+                        - {a: ac, b: am}
+                        - {a: ae, b: am}
+                    tela: {fase: jogo, jogo: 0}
+                    relogio: {gasto: 0, inicio: 1799186400000}
+                    gols:
+                      g1: {jogo: 0, time: ac, autor: TG, passe: Arthur, seg: 70}
+                vazio:
+                  summary: Sem noite preparada
+                  value: null
+    put:
+      tags: [Noite e tela]
+      operationId: prepararNoite
+      summary: Preparar a noite
+      description: |
+        Envie assim que o sorteio sair: o telão troca a espera pelos times.
+
+        **Substitui tudo**, inclusive os gols da noite anterior.
+
+        O mesmo sinal serve para refazer o telão a partir do que está salvo no seu app, enviando também `gols`. Se a bola estiver rolando, repita o `inicio` que estava no banco, e não uma hora nova.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Placar"}
+            examples:
+              preparar:
+                summary: Preparar a noite
+                value:
+                  noite: *noite
+                  tela: {fase: abre, jogo: 0}
+                  relogio: {gasto: 0}
+              final:
+                summary: 4 times, com final
+                value:
+                  noite:
+                    id: "2027-01-12"
+                    duracao: 360
+                    times:
+                      ac: {jogadores: [Arthur, TG]}
+                      ae: {jogadores: [Marins, PL]}
+                      am: {jogadores: [Betto, André]}
+                      vm: {jogadores: [Isaque, Nathan]}
+                    jogos:
+                      - {a: ac, b: ae}
+                      - {a: am, b: vm}
+                      - {a: ac, b: am, tabela: false}
+                  tela: {fase: abre, jogo: 0}
+                  relogio: {gasto: 0}
+              sincronizar:
+                summary: Refazer o telão
+                value: *andamento
+      responses: &escrita
+        "200":
+          description: Sinal gravado. A resposta repete o que foi enviado.
+        "400":
+          description: O corpo não é um JSON válido.
+          content: {application/json: {schema: {$ref: "#/components/schemas/Erro"}}}
+        "401":
+          $ref: "#/components/responses/Recusado"
+    patch:
+      tags: [Noite e tela]
+      operationId: mudarTela
+      summary: Mudar a tela
+      description: |
+        Altera só o que for enviado. Mande a tela e o relógio **no mesmo sinal**, para o telão mudar de uma vez.
+
+        | `fase` | O que o telão mostra |
+        |---|---|
+        | `abre` | Escudo e times da noite |
+        | `jogo` | Relógio e placar do jogo indicado |
+        | `fim` | Tabela, gols e assistências, em revezamento |
+
+        A tabela considera os jogos de 0 até o indicado.
+
+        **Fim da noite:** ao encerrar o último jogo da lista, o telão abre com o campeão. Ele é o líder da tabela ou, se o último jogo tiver `tabela: false`, quem venceu esse jogo. Se essa final empatar, a tela do campeão só aparece com `campeao`.
+
+        **Informar o campeão:** `campeao` é opcional e encerra a noite em qualquer jogo. Use quando só o seu app sabe quem ganhou ou que a noite acabou: pênaltis, outro critério de desempate ou noite interrompida. Vale mais que a conta do telão.
+
+        **Final:** se ela não estava na lista, acrescente-a no mesmo sinal que encerra o jogo anterior, com o próximo número. Assim o telão não anuncia o campeão antes da hora.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/MudancaDeTela"}
+            examples:
+              irParaJogo:
+                summary: Ir para um jogo
+                value: {tela: {fase: jogo, jogo: 1}, relogio: {gasto: 0}}
+              encerrar:
+                summary: Encerrar o jogo
+                value: {tela: {fase: fim, jogo: 1}, relogio: {gasto: 360}}
+              campeao:
+                summary: Encerrar a noite com o campeão
+                value: {tela: {fase: fim, jogo: 5, campeao: vm}, relogio: {gasto: 360}}
+              encerrarComFinal:
+                summary: Encerrar e criar a final
+                value:
+                  tela: {fase: fim, jogo: 7}
+                  relogio: {gasto: 360}
+                  noite/jogos/8: {a: ac, b: vm, tabela: false}
+      responses: *escrita
+    delete:
+      tags: [Noite e tela]
+      operationId: aguardarSorteio
+      summary: Aguardar o sorteio
+      description: Envie ao chegar na quadra. **Apaga a noite anterior**, e o telão mostra "Aguardando sorteio" até receber os times.
+      responses: &apaga
+        "200":
+          description: Apagado. A resposta é `null`.
+        "401":
+          $ref: "#/components/responses/Recusado"
+  /placar/relogio.json:
+    get:
+      tags: [Relógio]
+      operationId: lerRelogio
+      summary: Ler o relógio
+      description: Útil depois de reabrir o app no meio de um jogo, para recuperar o `inicio`. Não precisa de login.
+      security: []
+      responses:
+        "200":
+          description: Situação do relógio, ou `null` sem noite preparada.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Relogio"
+                  - type: "null"
+              example: {gasto: 95.4, inicio: 1799186400000}
+    put:
+      tags: [Relógio]
+      operationId: controlarRelogio
+      summary: Iniciar, pausar, retomar ou zerar
+      description: |
+        A ação depende do que é enviado:
+
+        | Ação | `gasto` | `inicio` |
+        |---|---|---|
+        | Iniciar | 0 | hora do servidor |
+        | Pausar | segundos já jogados | não enviar |
+        | Retomar | segundos já jogados | hora do servidor |
+        | Zerar | 0 | não enviar |
+
+        Em `inicio`, envie sempre `{".sv": "timestamp"}`, que grava a hora do servidor. A do aparelho pode estar errada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Relogio"}
+            examples:
+              iniciar: {summary: Iniciar, value: {gasto: 0, inicio: {.sv: timestamp}}}
+              pausar: {summary: Pausar, value: {gasto: 95.4}}
+              retomar: {summary: Retomar, value: {gasto: 95.4, inicio: {.sv: timestamp}}}
+              zerar: {summary: Zerar, value: {gasto: 0}}
+      responses: *escrita
+  /placar/gols/{id}.json:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: ID do gol, criado pelo seu app no momento do toque. Use letras, números, `-` e `_`, e nunca o reaproveite para outro gol.
+        schema: {type: string, pattern: "^[A-Za-z0-9_-]+$"}
+        example: g1
+    put:
+      tags: [Gols]
+      operationId: marcarGol
+      summary: Marcar ou corrigir um gol
+      description: |
+        Um ID novo marca o gol, e o telão comemora. O mesmo ID corrige o gol, sem nova comemoração.
+
+        Se o envio falhar, repita com o mesmo ID. Escreva o nome do jogador sempre igual: a artilharia soma por time e nome.
+
+        **Gol contra:** envie `contra: true`. Em `time` vai quem **ganha** o gol, e em `autor`, que é opcional, o jogador do **outro** time. Não envie `passe`. O gol vale no placar e na tabela, mas não conta na artilharia nem nas assistências. Para trocar um gol normal por contra, ou o inverso, envie de novo com o mesmo ID.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Gol"}
+            examples:
+              comPasse: {summary: Com passe, value: {jogo: 0, time: ac, autor: TG, passe: Arthur, seg: 70}}
+              semPasse: {summary: Sem passe, value: {jogo: 0, time: ae, autor: PL, seg: 142}}
+              contra: {summary: Gol contra, value: {jogo: 0, time: ac, contra: true, autor: Marins, seg: 95}}
+              contraSemNome: {summary: Gol contra sem o nome, value: {jogo: 0, time: ac, contra: true, seg: 95}}
+      responses: *escrita
+    delete:
+      tags: [Gols]
+      operationId: apagarGol
+      summary: Apagar um gol
+      description: Placar, tabela e artilharia se corrigem sozinhos, mesmo que o gol seja de um jogo anterior.
+      responses: *apaga
+security:
+  - operador: []
+components:
+  securitySchemes:
+    operador:
+      type: apiKey
+      in: query
+      name: auth
+      description: O `idToken` recebido em **Entrar**. O usuário também precisa estar na lista de operadores do banco.
+  parameters:
+    Chave:
+      name: key
+      in: query
+      required: true
+      description: A `apiKey` do projeto. É pública e está em [`telao/config.js`](https://github.com/peladaptn/ptn-scoreboard/blob/main/telao/config.js).
+      schema: {type: string}
+      example: API_KEY
+  responses:
+    Recusado:
+      description: |
+        Sinal recusado. Nada foi gravado. Os motivos possíveis são:
+
+        - o token não foi enviado ou venceu;
+        - o usuário não está na lista de operadores;
+        - há um dado fora do formato, como um campo desconhecido, um time inexistente, um gol normal sem autor ou um gol contra com passe.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Erro"}
+          example: {error: Permission denied}
+  schemas:
+    Time:
+      type: string
+      enum: [ac, ae, am, vm]
+      description: "`ac` azul claro, `ae` azul escuro, `am` amarelo, `vm` vermelho."
+    Nome:
+      type: string
+      minLength: 1
+      maxLength: 40
+    Placar:
+      type: object
+      additionalProperties: false
+      properties:
+        noite: {$ref: "#/components/schemas/Noite"}
+        tela: {$ref: "#/components/schemas/Tela"}
+        relogio: {$ref: "#/components/schemas/Relogio"}
+        gols:
+          type: object
+          description: Gols da noite, pelo ID.
+          additionalProperties: {$ref: "#/components/schemas/Gol"}
+    Noite:
+      type: object
+      additionalProperties: false
+      required: [id, duracao, times, jogos]
+      properties:
+        id: {type: string, minLength: 1, maxLength: 60, description: Um valor diferente a cada noite. A data serve.}
+        duracao: {type: number, minimum: 10, maximum: 5999, description: Segundos por jogo.}
+        pontos:
+          type: object
+          additionalProperties: false
+          description: Opcional. Sem ele, vitória vale 3 e empate vale 1.
+          properties:
+            vitoria: {type: number, default: 3}
+            empate: {type: number, default: 1}
+        times:
+          type: object
+          additionalProperties: false
+          description: Só os times que vão jogar, 3 ou 4.
+          properties:
+            ac: {$ref: "#/components/schemas/Elenco"}
+            ae: {$ref: "#/components/schemas/Elenco"}
+            am: {$ref: "#/components/schemas/Elenco"}
+            vm: {$ref: "#/components/schemas/Elenco"}
+        jogos:
+          type: array
+          description: Na ordem em que serão jogados. Pode ter qualquer quantidade e repetir confrontos. O primeiro é o jogo 0.
+          items: {$ref: "#/components/schemas/Jogo"}
+    Elenco:
+      type: object
+      additionalProperties: false
+      properties:
+        jogadores:
+          type: array
+          items: {$ref: "#/components/schemas/Nome"}
+    Jogo:
+      type: object
+      additionalProperties: false
+      required: [a, b]
+      description: Os dois times precisam ser diferentes e estar em `times`.
+      properties:
+        a: {$ref: "#/components/schemas/Time"}
+        b: {$ref: "#/components/schemas/Time"}
+        tabela: {type: boolean, default: true, description: "Com `false`, o jogo não conta pontos, como uma final. Os gols contam para a artilharia."}
+    Tela:
+      type: object
+      additionalProperties: false
+      required: [fase, jogo]
+      properties:
+        fase: {type: string, enum: [abre, jogo, fim]}
+        jogo: {type: integer, minimum: 0, description: Número do jogo na lista.}
+        campeao: {$ref: "#/components/schemas/Time", description: "Opcional, com a fase `fim`. Encerra a noite e informa o campeão."}
+    MudancaDeTela:
+      type: object
+      additionalProperties: false
+      properties:
+        tela: {$ref: "#/components/schemas/Tela"}
+        relogio: {$ref: "#/components/schemas/Relogio"}
+      patternProperties:
+        "^noite/jogos/[0-9]+$":
+          $ref: "#/components/schemas/Jogo"
+    Relogio:
+      type: object
+      additionalProperties: false
+      required: [gasto]
+      properties:
+        gasto: {type: number, minimum: 0, description: Segundos já jogados antes de `inicio`.}
+        inicio:
+          description: Quando a bola rolou. Sem este campo, o relógio está parado. Na leitura, vem em milissegundos.
+          oneOf:
+            - title: Hora do servidor
+              type: object
+              additionalProperties: false
+              required: [.sv]
+              properties:
+                .sv: {type: string, const: timestamp}
+            - title: Milissegundos
+              type: number
+    Gol:
+      type: object
+      additionalProperties: false
+      required: [jogo, time, seg]
+      if: {properties: {contra: {const: true}}, required: [contra]}
+      then: {not: {required: [passe]}}
+      else: {required: [autor]}
+      properties:
+        jogo: {type: integer, minimum: 0, description: Número do jogo na lista.}
+        time: {$ref: "#/components/schemas/Time", description: O time que ganha o gol.}
+        autor: {$ref: "#/components/schemas/Nome", description: "Quem fez o gol. Obrigatório, menos no gol contra."}
+        contra: {type: boolean, description: "`true` no gol contra. Em gol normal, não envie."}
+        passe: {type: string, maxLength: 40, description: "Quem deu o passe. Sem passe, não envie o campo. Não vale no gol contra."}
+        seg: {type: number, minimum: 0, description: Segundos de jogo no momento do gol.}
+    Erro:
+      type: object
+      properties:
+        error: {type: string}
