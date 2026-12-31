@@ -68,4 +68,5 @@ Estão em [docs/integracao.md](docs/integracao.md).
 - `database.rules.json`: quem pode ler e escrever, e o formato aceito.
 - `telao/escudo.svg`: o escudo.
 - `ptn-scoreboard.html`: demonstração em arquivo único, que abre no modo TV.
+- `teste/`: ambiente de teste, com telão e simulador na mesma página e sem Firebase. `python3 teste/montar.py PASTA_DO_SIMULADOR PASTA_DE_SAIDA` monta a partir do código atual dos dois.
 - `icones/simb.py`: gera os ícones.

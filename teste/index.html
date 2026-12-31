@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Teste do telão</title>
+<meta name="claude:search" content="Ambiente de teste do placar de uma pelada de futsal. Junta na mesma página o telão, com cronômetro, placar, tabela, gols e assistências, e o simulador, com botões para sortear os times, iniciar a partida, marcar gols e trocar de tela. Tudo fica na própria página, sem alterar o placar oficial.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#fff;color:#0d0e11;color-scheme:light;font:500 16px/1.4 Anybody,system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+header{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding:8px 16px}
+h1{font-size:18px;line-height:1.2;margin:0}
+details{flex-basis:100%;font-size:15px}summary{cursor:pointer;font-weight:700;min-height:32px;align-content:center}ul{margin:0 0 6px;padding-left:20px}
+button{font:700 15px/1.2 Anybody,system-ui,sans-serif;min-height:44px;padding:6px 14px;border:2px solid #0d0e11;border-radius:8px;background:#fff;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #0a8f55;outline-offset:2px}
+iframe{display:block;width:100%;border:0}
+#telao{aspect-ratio:16/9;max-height:62vh;background:#0d0e11}
+#sim{height:100%;border-top:4px solid #0d0e11}
+@media(min-width:1000px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 460px}header{grid-column:1/-1}#telao{max-height:none;align-self:center}#sim{border:0;border-left:4px solid #0d0e11}}
+</style>
+</head>
+<body>
+<header><h1>Teste do telão</h1><button id="cheia">Tela cheia</button><details id="versao"><summary id="resumo"></summary><ul id="mudou"></ul></details></header>
+<iframe id="telao" src="telao/index.html" title="Telão" allow="fullscreen; autoplay"></iframe>
+<iframe id="sim" src="sim/index.html" title="Simulador"></iframe>
+<script src="versao.js"></script>
+<script>
+{
+// Banco de mentira: faz o papel do Firebase para as duas páginas. Nada sai daqui.
+const $=i=>document.getElementById(i),KEY='ptn-teste-1',Q=['telao','sim'].map($);
+let P=null;try{P=JSON.parse(localStorage.getItem(KEY))}catch{}
+const hora=x=>x&&typeof x==='object'?x['.sv']==='timestamp'?Date.now():Array.isArray(x)?x.map(hora):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,hora(v)])):x;
+// Como no Firebase, null apaga e um objeto vazio deixa de existir
+const limpa=x=>{if(!x||typeof x!=='object')return x??null;const e=Object.entries(x).map(([k,v])=>[k,limpa(v)]).filter(([,v])=>v!==null);return!e.length?null:Array.isArray(x)?e.map(([,v])=>v):Object.fromEntries(e)};
+function grava(caminho,v){const p=caminho.split('/').filter(Boolean),r={placar:P};let o=r;for(const k of p.slice(0,-1))o=o[k]&&typeof o[k]==='object'?o[k]:(o[k]={});o[p.at(-1)]=hora(v);P=limpa(r.placar)}
+const manda=j=>j.postMessage({ptn:1,placar:P},'*');
+addEventListener('message',({data:d,source})=>{if(!d?.ptn||!Q.some(q=>q.contentWindow===source))return;
+  if(d.op==='le')return manda(source);
+  if(d.op==='update')for(const k in d.v)grava(d.c+'/'+k,d.v[k]);else grava(d.c,d.op==='remove'?null:d.v);
+  try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}
+  for(const q of Q)manda(q.contentWindow)});
+$('cheia').onclick=()=>$('telao').requestFullscreen?.().catch(()=>{});$('cheia').hidden=!$('telao').requestFullscreen;
+const m=window.PTN_MUDOU||[];$('resumo').textContent=m.length?`Em teste, ainda não está no ar (${m.length})`:'Igual ao que está no ar';
+$('mudou').append(...(m.length?m:['Nenhuma mudança pendente.']).map(t=>Object.assign(document.createElement('li'),{textContent:t})));
+}
+</script>
+</body>
+</html>
