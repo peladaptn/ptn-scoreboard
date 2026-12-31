@@ -83,7 +83,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .sobe{width:calc(9*var(--u))}.sobe svg{height:calc(7*var(--u));display:block;margin:auto}
 .f{display:inline-grid;place-items:center;width:calc(7*var(--u));height:calc(7*var(--u));margin:0 calc(.5*var(--u));border-radius:50%;font-size:calc(4.6*var(--u));font-weight:900;line-height:1;border:calc(.6*var(--u)) solid currentColor}
 .f{background:#48494c;color:#fff;border-color:#fff}.f.V{background:#0a8f55}.f.D{background:#ff5a1f}
-.prox img{height:calc(8.6*var(--u));flex:none}#tabela,#artil{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#tabela,#artil{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 /* Linha sobre o rodapé: esvazia até a próxima tela */
 #linha{position:absolute;z-index:2;left:0;right:0;bottom:var(--faixa);height:calc(1.6*var(--u));background:#c9c9cc;pointer-events:none}
 #linha i{display:block;height:100%;background:var(--navy);transform-origin:left;transition:transform .2s linear}
@@ -151,11 +151,11 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
   </section>
   <section class="tela" id="tabela" aria-label="Tabela" hidden>
     <table><thead><tr><th colspan="3">Time<th>P<th>J<th>SG<th><svg class="ic" viewBox="0 0 48 48" role="img" aria-label="Gols marcados" style="margin:0;height:1.4em"><use href="#bola"/></svg><th>Campanha</tr></thead><tbody id="linhas"></tbody></table>
-    <div class="faixa prox"><span id="prox2"></span><img data-e alt="Escudo da Patronato"></div>
+    <div class="faixa prox"><span id="prox2"></span></div>
   </section>
   <section class="tela" id="artil" hidden>
     <table><colgroup><col class="c1"><col><col class="c3"></colgroup><thead><tr><th colspan="2">Jogador<th id="oque"></tr></thead><tbody id="linhas2"></tbody></table>
-    <div class="faixa prox"><span id="prox3"></span><img data-e alt="Escudo da Patronato"></div>
+    <div class="faixa prox"><span id="prox3"></span></div>
   </section>
   <div id="linha" aria-hidden="true" hidden><i></i></div>
   <div id="aviso" role="status" hidden></div>

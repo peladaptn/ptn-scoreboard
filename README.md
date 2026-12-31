@@ -43,14 +43,14 @@ Estão em [docs/integracao.md](docs/integracao.md).
 ## Decisões de design
 
 - O tempo é o principal, depois o placar, depois os gols.
-- Padrão de boxes: topo e rodapé têm a mesma altura em todas as telas (11% da altura), com o escudo dentro dela. Relógio 48%, times 39%, margem interna de 4%.
+- Padrão de boxes: topo e rodapé têm a mesma altura em todas as telas (11% da altura). Relógio 48%, times 39%, margem interna de 4%.
 - Cor quer dizer time. A exceção é o relógio, em que a cor diz a situação: cinza parado, verde com a bola rolando, vermelho alaranjado nos últimos 30 segundos. No zero, fundo preto e número alaranjado.
 - O fundo do relógio esvazia com o tempo. Nos últimos 10, o número troca com um pulso, sem rolar.
 - Letras: Bungee nos nomes dos times, Anybody no resto, Sofia Sans nos números.
 - O gol mais recente fica em cima. Até 3 gols aparecem todos; a partir do 4º, os 2 últimos e "+N gols".
 - Nome comprido é cortado com reticências.
 - Cada time tem sua comemoração: ondas, noite estrelada, raios de sol e fogo.
-- Ícones próprios. Escudo na abertura e no canto inferior direito da tabela, dos gols e das assistências. Nessas telas, uma linha sobre o rodapé esvazia até a próxima troca; um clique ou o OK do controle adianta a troca, e segurar pausa a contagem. Gols e assistências têm fundo branco, com o time no colete.
+- Ícones próprios. Escudo só na abertura. O rodapé da tabela, dos gols e das assistências tem só o próximo jogo. Nessas telas, uma linha sobre o rodapé esvazia até a próxima troca; um clique ou o OK do controle adianta a troca, e segurar pausa a contagem. Gols e assistências têm fundo branco, com o time no colete.
 
 ## Pendências
 

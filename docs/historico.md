@@ -46,6 +46,10 @@
 - Descartados: anel com número no lugar do escudo (parecia contar para o próximo jogo), traços no topo, ícones no rodapé e anel no topo.
 - Clique, toque ou OK do controle vai para a próxima tela e recomeça a contagem. Nessas telas, o clique não abre mais a tela cheia; na abertura e no jogo, continua abrindo.
 
+**Rodapé sem escudo**
+- O escudo saiu do rodapé da tabela, dos gols e das assistências: pequeno, não era reconhecido de longe. O canto ficou vazio, e o escudo aparece só na abertura.
+- Descartadas: as três listras do escudo em azul, inclinadas e retas.
+
 **Testes**
 - Telão e simulador juntos, em um banco local: noites de 8 e de 16 jogos, pausa, recarga, reenvio e desfazer gol.
 - Regras de acesso: 16 casos, incluindo anônimo, conta fora da lista e dados fora do formato.
