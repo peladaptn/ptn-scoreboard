@@ -21,7 +21,7 @@
 **Hospedagem na Vercel**, ligada ao GitHub.
 
 **Ajustes de layout**
-- Escudo no canto inferior direito da tabela e dos artilheiros; o topo ficou só com o título.
+- Escudo no canto inferior direito da tabela e dos artilheiros.
 - Altura padrão para topo e rodapé em todas as telas. Relógio e escudo menores.
 - Números centralizados nos boxes.
 - Nos últimos 10 segundos, o número troca com um pulso, sem rolar: uma animação só por evento.
@@ -29,6 +29,7 @@
 **Cores do relógio**
 - Verde (`#0a8f55` sobre `#063527`) com a bola rolando, cinza parado, vermelho alaranjado (`#ff5a1f`) nos últimos 30 segundos. No zero, fundo preto e número alaranjado.
 - O fundo da tabela e dos artilheiros é o azul escuro do escudo (`#08122a`). O rodapé fica sempre branco.
+- Tabela e artilheiros não têm título: começam direto nos nomes das colunas.
 - Na tabela, a seta é verde para quem subiu e vermelho alaranjado para quem desceu. Na campanha, vitória e derrota usam as mesmas cores; empate é cinza.
 - Nos últimos 10 segundos, um "tim" por segundo, mais agudo nos 3 finais. Com o relógio parado, silêncio.
 - Buzina de 2 segundos quando o cronômetro zera. O navegador só libera som depois de um toque ou de uma tecla no aparelho do telão; fora do jogo, um aviso lembra disso.

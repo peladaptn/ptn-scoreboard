@@ -57,7 +57,6 @@ Estão em [docs/integracao.md](docs/integracao.md).
 - [ ] Testar na TV e no monitor, a uns 10 metros.
 - [ ] Entregar a especificação e o acesso de operador a quem faz o outro app.
 - [ ] Confirmar pontuação e desempate.
-- [ ] Decidir se a chuteira do topo sai da tela de artilheiros.
 - [ ] Na quadra: ver tomada, lugar coberto e Wi-Fi.
 - [ ] Escolher a tela: TV 32" com Google TV ou monitor portátil.
 
