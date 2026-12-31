@@ -30,7 +30,7 @@
 - Verde (`#0a8f55` sobre `#063527`) com a bola rolando, cinza parado, vermelho alaranjado (`#ff5a1f`) nos últimos 30 segundos. No zero, fundo preto e número alaranjado.
 - O fundo da tabela e dos artilheiros é o azul escuro do escudo (`#08122a`). O rodapé fica sempre branco.
 - Tabela e artilheiros não têm título: começam direto nos nomes das colunas.
-- Gols e assistências em telas separadas, com até 5 jogadores cada. O líder fica em dourado metálico, com o time indicado pelo colete. A chuteira de ouro saiu.
+- Gols e assistências em telas separadas, com até 5 jogadores cada. Fundo branco, com o time indicado pelo colete ao lado do nome. A chuteira de ouro saiu, e o líder em dourado foi testado e descartado.
 - Empate nos gols: na frente quem tem mais assistências; depois, quem chegou primeiro ao número. Nas assistências, o contrário.
 - Na tabela, a seta é verde para quem subiu e vermelho alaranjado para quem desceu. Na campanha, vitória e derrota usam as mesmas cores; empate é cinza.
 - Nos últimos 10 segundos, um "tim" por segundo, mais agudo nos 3 finais. Com o relógio parado, silêncio.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ptn-scoreboard</title>
-<meta name="claude:search" content="Telão de placar para uma noite de futsal, feito para monitor ou TV. Mostra em destaque o cronômetro regressivo de 6 minutos, o placar, autores dos gols, passes e o próximo jogo, a escalação antes de cada partida, e alterna tabela, gols e assistências entre os jogos, com o líder em dourado. Traz botões de teste para simular gols e encerrar jogos. Abre a noite com o escudo e os quatro times. O fundo do relógio esvazia conforme o tempo passa. Placar eletrônico, scoreboard, pelada.">
+<meta name="claude:search" content="Telão de placar para uma noite de futsal, feito para monitor ou TV. Mostra em destaque o cronômetro regressivo de 6 minutos, o placar, autores dos gols, passes e o próximo jogo, a escalação antes de cada partida, e alterna tabela, gols e assistências entre os jogos. Traz botões de teste para simular gols e encerrar jogos. Abre a noite com o escudo e os quatro times. O fundo do relógio esvazia conforme o tempo passa. Placar eletrônico, scoreboard, pelada.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Bungee&family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Sofia+Sans:wght@400;600;800;900&display=swap">
 <style>
@@ -27,7 +27,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .faixa{display:flex;justify-content:space-between;align-items:center;gap:calc(3*var(--u));height:var(--faixa);padding:0 calc(4*var(--u));font-size:calc(4.6*var(--u));line-height:1.15;font-weight:600}
 .lados{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);position:relative}
 .lados{gap:calc(1*var(--u))}
-.lado,#gol,#linhas tr,#linhas2 tr{background-image:radial-gradient(circle at center,rgb(13 14 17/.13) 28%,transparent 30%);background-size:calc(1.7*var(--u)) calc(1.7*var(--u))}
+.lado,#gol,#linhas tr{background-image:radial-gradient(circle at center,rgb(13 14 17/.13) 28%,transparent 30%);background-size:calc(1.7*var(--u)) calc(1.7*var(--u))}
 .lado{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:calc(4*var(--u));padding:calc(2*var(--u)) calc(4*var(--u));text-align:right}
 #l1{grid-template-columns:auto minmax(0,1fr);text-align:left}#l1 .num{order:-1}
 .nome{font:400 calc(6.9*var(--u))/1.1 Bungee,"Arial Black",sans-serif;white-space:nowrap}
@@ -72,12 +72,11 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 #tabela td,#artil td{padding:0 calc(2*var(--u));text-align:center;font-weight:600;font-family:"Sofia Sans",sans-serif}
 #tabela th:first-child,.tela .t,#tabela td:first-child,#artil th:first-child,#artil td:first-child{text-align:left;padding-left:calc(4*var(--u))}
 #tabela .t,#artil .t{font:900 calc(7.6*var(--u))/1.1 Anybody,"Arial Black",sans-serif;font-stretch:90%}#tabela .t{font:400 calc(7.2*var(--u))/1.1 Bungee,"Arial Black",sans-serif}#tabela td:first-child,#artil td:first-child{font:900 calc(12*var(--u))/.9 "Sofia Sans Extra Condensed",Impact,sans-serif}
-/* Gols e assistências: uma tabela para cada, sempre com 5 linhas; o líder é dourado metálico, com o time no colete */
+/* Gols e assistências: uma tabela para cada, sempre com 5 linhas, em fundo branco e com o time no colete */
 #artil table{table-layout:fixed}.c1{width:calc(14*var(--u))}.c3{width:calc(48*var(--u))}#artil th .ic{height:1.7em;vertical-align:-.5em}
 #artil .t{font-size:calc(8.6*var(--u));white-space:nowrap}#artil .t .cx{max-width:100%}#artil .t .ic{height:1.25em}
 #linhas2 td.p{font:900 calc(13*var(--u))/.9 "Sofia Sans Extra Condensed",Impact,sans-serif}
-#linhas2 .ouro{color:var(--navy);background:linear-gradient(100deg,#9a6410,#d99f26 18%,#fff3c4 42%,#f0c453 56%,#b67a14 82%,#8a560c);border-bottom:calc(1.2*var(--u)) solid var(--escudo)}
-#linhas2 .ouro .t{font-size:calc(10.5*var(--u))}#linhas2 .ouro td.p{font-size:calc(17*var(--u))}#linhas2 .vazio{background:none}
+#artil{gap:calc(1*var(--u))}#linhas2 tr{--linha:var(--navy);background:#fff;color:var(--navy)}#linhas2 tr+tr{border-top:calc(.35*var(--u)) solid #c9c9cc}
 #linhas tr,#linhas2 tr{animation:linha .4s cubic-bezier(.2,.9,.3,1) backwards}@keyframes linha{from{transform:translateX(-100%)}}
 #tabela .p,#artil .p{font-weight:800;font-size:1.25em}
 .tela .t{padding-left:0!important;text-align:left!important}#gol{position:relative}#tabela td:first-child,#artil td:first-child{width:1.2em}
@@ -245,8 +244,7 @@ function mostra(){const f=S.fase==='fim',l=telas();vez%=l.length;const q=l[vez];
   $('b-tro').textContent='Ver '+NOMES[l[(vez+1)%l.length]];$('b-tro').disabled=!f||l.length<2}
 function rankingNaTela(c){const l=ranking(c);$('artil').setAttribute('aria-label',c==='g'?'Gols da noite':'Assistências da noite');
   $('oque').innerHTML=c==='g'?ic('bola')+'Gols':ic('passe')+'Assistências';
-  $('linhas2').innerHTML=Array.from({length:5},(_,i)=>{const o=l[i];if(!o)return'<tr class="vazio"><td>&nbsp;<td><td></tr>';
-    return`<tr ${i?`style="background-color:${T[o.t].c};color:${T[o.t].t};animation-delay:${i*90}ms"`:'class="ouro"'}><td>${i+1}<td class="t"><span class="cx">${i?'':ic('colete',T[o.t].n,`color:${T[o.t].c}`)}${esc(o.n)}</span><td class="p">${o[c]}</tr>`}).join('')}
+  $('linhas2').innerHTML=Array.from({length:5},(_,i)=>{const o=l[i];return`<tr style="animation-delay:${i*90}ms">${o?`<td>${i+1}<td class="t"><span class="cx">${ic('colete',T[o.t].n,`color:${T[o.t].c}`)}${esc(o.n)}</span><td class="p">${o[c]}`:'<td>&nbsp;<td><td>'}</tr>`}).join('')}
 function roda(){clearInterval(tv);if(S.fase==='fim')tv=setInterval(()=>{vez++;mostra()},10000)}
 function varre(){const J=JOGOS[S.jogo]||['ac','ae'],e=$('varre');[T[J[0]].c,'#fff',T[J[1]].c].forEach((c,i)=>e.children[i].style.background=c);e.classList.remove('on');void e.offsetWidth;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1250)}
 const corta=(t,n)=>[...t].length>n?[...t].slice(0,n-1).join('').trim()+'…':t;
