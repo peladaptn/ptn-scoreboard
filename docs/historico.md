@@ -26,6 +26,12 @@
 - Números centralizados nos boxes.
 - Nos últimos 10 segundos, o número troca com um pulso, sem rolar: uma animação só por evento.
 
+**Cores do relógio**
+- Verde (`#0a8f55` sobre `#063527`) com a bola rolando, cinza parado, vermelho alaranjado (`#ff5a1f`) nos últimos 30 segundos. No zero, fundo preto e número alaranjado.
+- O verde escuro também é o fundo da tabela e dos artilheiros. O rodapé fica sempre branco.
+- Buzina de 2 segundos quando o cronômetro zera. O navegador só libera som depois de um toque ou de uma tecla no aparelho do telão; fora do jogo, um aviso lembra disso.
+- Rosa, roxo e vermelho só no número foram testados no protótipo e não escolhidos.
+
 **Testes**
 - Telão e simulador juntos, em um banco local: noites de 8 e de 16 jogos, pausa, recarga, reenvio e desfazer gol.
 - Regras de acesso: 16 casos, incluindo anônimo, conta fora da lista e dados fora do formato.

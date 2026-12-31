@@ -3,7 +3,7 @@
 ## Usar na TV
 
 1. Abra https://ptn-scoreboard.vercel.app no navegador da TV.
-2. Clique uma vez na tela. Isso abre em tela cheia e libera a campainha: o navegador só toca som depois de um clique.
+2. Clique uma vez na tela. Isso abre em tela cheia e libera a buzina: o navegador só toca som depois de um clique.
 3. Sem nenhuma noite preparada, o telão mostra "Aguardando os times da noite".
 
 Se a internet cair, o relógio continua contando e, depois de 5 segundos, aparece "Sem conexão". Quando ela volta, o telão se atualiza sozinho.
@@ -32,5 +32,5 @@ Não mude para o plano Blaze do Firebase nem para o Pro da Vercel. Evite mandar 
 | O simulador não entra | E-mail e senha em Authentication, no Firebase |
 | "Recusado" ao enviar um sinal | UID igual em `operadores` e valor `true` do tipo boolean; formato do dado |
 | "Sem permissão para ler o placar" | Se as regras de `database.rules.json` estão publicadas |
-| A campainha não toca | Se alguém clicou na tela depois de abrir a página |
+| A buzina não toca | Se alguém clicou na tela depois de abrir a página |
 | A mudança publicada não aparece | Recarregar a página do telão |

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Bungee&family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Sofia+Sans:wght@400;600;800;900&display=swap">
 <style>
-:root{--navy:#0d0e11;--ink:#0d0e11}
+:root{--navy:#0d0e11;--ink:#0d0e11;--quadra:#063527}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:500 16px/1.5 Anybody,system-ui,sans-serif;overflow-x:clip}
@@ -35,6 +35,8 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .gols{font-size:calc(4.4*var(--u));line-height:1.15;margin-top:calc(1*var(--u))}
 .gols b{font-weight:800}
 .rel{position:relative;display:grid;place-items:center;background:var(--navy);color:#fff;overflow:hidden}
+/* Cor do relógio = situação do jogo: cinza parado, verde rolando, vermelho alaranjado no final, invertido no zero */
+.rel.corre{background:var(--quadra)}.rel.corre #fill{background:#0a8f55}
 .rel b{font:900 calc(58*var(--u))/.8 "Sofia Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #fill{position:absolute;inset:0;background:#48494c;transform-origin:left;transition:transform .25s linear}
 .rel b{position:relative;top:.028em;display:flex}.num{position:relative;top:.033em}
@@ -43,8 +45,8 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .d .e{animation:entra .28s cubic-bezier(.2,.9,.3,1)}.d .x{animation:sai .28s ease-in forwards}
 @keyframes entra{from{transform:translateY(100%)}}@keyframes sai{to{transform:translateY(-100%)}}
 .rel b.bate{animation:bate .35s ease-out}@keyframes bate{from{transform:scale(1.05)}}
-.rel.fim #fill{background:#c9c9cc}
-.rel.fim{background:#fff;color:var(--navy)}.rel.fim~.prox{background:var(--navy);color:#fff}
+.rel.fim{background:#ff5a1f;color:var(--navy)}.rel.fim #fill{background:#ff9166}
+.rel.zero{background:var(--navy);color:#ff5a1f}
 .ic{height:1.3em;width:auto;vertical-align:-.3em;margin-right:.25em;overflow:visible}
 .gols .ic{height:1.2em;vertical-align:-.26em}.gols .g{display:flex;align-items:center;white-space:nowrap}#l0 .g{justify-content:flex-end}.g .ic{flex:none;margin-right:.3em}.g .mi{flex:none;margin:0 .45em 0 .3em}#l0 .g .mi:last-child{margin-right:0}
 .nm{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.ps{flex-shrink:1.3}
@@ -53,7 +55,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .esc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#times .esc{-webkit-line-clamp:2}
 .t .cx{display:inline-block;max-width:calc(74*var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 #gol span{max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prox{--linha:var(--navy)}.rel.fim~.prox{--linha:#fff}
+.prox{--linha:var(--navy)}
 #rel{grid-area:1/1}#jogo .lados{grid-area:2/1}#jogo .prox{grid-area:3/1}
 #gol{grid-row:2/4;grid-column:1;z-index:3;display:grid;align-content:center;justify-items:center;text-align:center;overflow:hidden}
 #gol.on{animation:abre .3s cubic-bezier(.2,.9,.3,1)}@keyframes abre{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
@@ -64,7 +66,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 #gol strong i{font-style:normal;animation:letra .45s cubic-bezier(.2,1.4,.4,1) backwards}
 @keyframes letra{from{transform:translateY(120%) scaleY(1.6)}}
 #gol span{font-size:calc(6.5*var(--u));line-height:1.3;font-weight:800}
-#tabela,#artil{grid-template-rows:auto minmax(0,1fr) auto}
+#tabela,#artil{background:var(--quadra);grid-template-rows:auto minmax(0,1fr) auto}
 #tabela h2,#artil h2{margin:0;font:900 calc(6.8*var(--u))/1.1 Anybody,"Arial Black",sans-serif}
 #tabela table,#artil table{width:100%;height:100%;border-collapse:collapse;font-size:calc(6.4*var(--u));line-height:1.1;font-variant-numeric:tabular-nums}
 #tabela th,#artil th{font-size:calc(4.2*var(--u));font-weight:600;padding:0 calc(2*var(--u))}
@@ -173,7 +175,7 @@ button:disabled{opacity:.35;cursor:default}
   <div class="bt">
     <button id="b-ini">Iniciar</button><button id="b-g0"></button><button id="b-g1"></button>
     <button id="b-desf">Desfazer gol</button><button id="b-dez">Pular para 0:10</button>
-    <button id="b-enc">Encerrar jogo</button><button id="b-tro">Ver artilheiros</button><button id="b-zero">Recomeçar a noite</button>
+    <button id="b-enc">Encerrar jogo</button><button id="b-tro">Ver artilheiros</button><button id="b-buz">Testar buzina</button><button id="b-zero">Recomeçar a noite</button>
   </div>
 </section>
 <script src="config.js"></script>
@@ -259,12 +261,17 @@ function digitos(t,bate){const e=$('tempo');
   if(mudou){e.classList.remove('bate');void e.offsetWidth;e.classList.add('bate')}}
 function relogio(){
   const r=Math.ceil(DUR-gasto());digitos(mmss(r),r<=10);$('fill').style.transform=`scaleX(${(DUR-gasto())/DUR})`;
-  $('rel').classList.toggle('fim',r<=30);
+  const cl=$('rel').classList;cl.toggle('corre',!!S.inicio&&r>30);cl.toggle('fim',r<=30&&r>0);cl.toggle('zero',r===0);
   const e=r===0?['apito','Tempo esgotado']:S.inicio?['toca','Bola rolando']:S.gasto?['para','Parado']:['apito','Vai começar'];
   if($('sub').dataset.e!==e[1]){$('sub').dataset.e=e[1];$('sub').innerHTML=ic(e[0])+e[1]}
-  if(r===0&&S.inicio&&!tocou){tocou=true;campainha()}
+  if(r===0&&S.fase==='jogo'&&!tocou){tocou=true;buzina()}
 }
-function campainha(){if(!som)return;try{const o=som.createOscillator(),g=som.createGain();o.type='sawtooth';o.frequency.value=330;g.gain.value=.35;o.connect(g).connect(som.destination);o.start();o.stop(som.currentTime+1.6)}catch{}}
+// Buzina de ginásio: um acorde áspero de 2 segundos, em notas que caixa de TV reproduz bem
+function toca(a){const t=a.currentTime+.02,f=a.createBiquadFilter(),g=a.createGain(),c=a.createDynamicsCompressor();
+  f.type='lowpass';f.frequency.value=3800;f.connect(g).connect(c).connect(a.destination);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.04);g.gain.setValueAtTime(.3,t+1.8);g.gain.linearRampToValueAtTime(0,t+2);
+  for(const h of[311,313,370,466,468]){const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(h*.94,t);o.frequency.linearRampToValueAtTime(h,t+.09);o.connect(f);o.start(t);o.stop(t+2.05)}}
+function buzina(){if(som?.state==='running')try{toca(som)}catch{}}
 function pinta(){
   usa();const J=JOGOS[S.jogo]||[],fim=S.fase==='fim',ultimo=S.jogo===JOGOS.length-1;
   mostra();const comeca=!S.gasto&&!S.inicio&&!gols(S.jogo).length;
@@ -297,6 +304,7 @@ $('b-ini').onclick=()=>{if(S.inicio)para();else if(gasto()<DUR){S.inicio=agora()
 $('b-g0').onclick=()=>marca(0);$('b-g1').onclick=()=>marca(1);
 $('b-desf').onclick=()=>{const i=S.gols.findLastIndex(g=>g.jogo===S.jogo);if(i>=0)S.gols.splice(i,1);some();pinta()};
 $('b-dez').onclick=()=>{S.gasto=DUR-10;if(S.inicio)S.inicio=agora();tocou=false;pinta()};
+$('b-buz').onclick=()=>{destrava();som?.resume().then(buzina)};
 $('b-tro').onclick=()=>{vez^=1;mostra();roda()};
 $('b-enc').onclick=()=>{some();vez=0;if(S.fase==='jogo'){para();S.fase='fim'}else{if(S.fase==='fim')S.jogo++;S.fase='jogo';S.gasto=0;S.inicio=null;tocou=false}varre();setTimeout(pinta,430);roda()};
 $('b-zero').onclick=()=>{some();S={noite:DEMO,jogo:0,fase:'abre',inicio:null,gasto:0,gols:[]};vez=0;tocou=false;pinta();roda()};
@@ -319,7 +327,9 @@ let festaId=null;
 function recebe(v,primeira){
   const A=S,N=normaliza(v),trocou=!primeira&&(N.fase!==A.fase||N.jogo!==A.jogo||N.noite.id!==A.noite.id);
   const novos=N.gols.filter(g=>g.jogo===N.jogo&&!A.gols.some(x=>x.id===g.id));
-  S=N;usa();tocou=gasto()>=DUR;
+  S=N;usa();
+  // No zero, a buzina toca uma vez, mesmo se o outro app parar o relógio no mesmo instante; ao abrir ou trocar de tela, não
+  if(gasto()<DUR)tocou=false;else if(primeira||trocou)tocou=true;
   if(festaId&&!S.gols.some(g=>g.id===festaId)){festaId=null;some()}
   if(trocou){some();vez=0;varre();setTimeout(pinta,430);roda();return}
   pinta();if(primeira)roda();
@@ -327,7 +337,9 @@ function recebe(v,primeira){
 }
 async function vivo(){
   document.body.classList.add('cheia');$('ctl').hidden=true;
-  const aviso=t=>{$('aviso').textContent=t||'';$('aviso').hidden=!t};
+  // O navegador só libera som depois de um toque ou tecla; o lembrete não aparece durante o jogo
+  let erro='';const mostraAviso=()=>{const t=erro||(S.fase!=='jogo'&&som?.state!=='running'?'Aperte OK ou toque para ligar o som':'');$('aviso').textContent=t;$('aviso').hidden=!t};
+  const aviso=t=>{erro=t||'';mostraAviso()};destrava();setInterval(mostraAviso,500);
   const acorda=()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})};acorda();document.addEventListener('visibilitychange',acorda);
   try{
     const U='https://www.gstatic.com/firebasejs/13.5.1/';
