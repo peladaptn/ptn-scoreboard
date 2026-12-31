@@ -50,7 +50,7 @@ Estão em [docs/integracao.md](docs/integracao.md).
 - O gol mais recente fica em cima. Até 3 gols aparecem todos; a partir do 4º, os 2 últimos e "+N gols".
 - Nome comprido é cortado com reticências.
 - Cada time tem sua comemoração: ondas, noite estrelada, raios de sol e fogo.
-- Ícones próprios. Escudo na abertura e no canto inferior direito da tabela, dos gols e das assistências. Gols e assistências têm fundo branco, com o time no colete.
+- Ícones próprios. Escudo na abertura e no canto inferior direito da tabela, dos gols e das assistências. Nessas telas, uma linha sobre o rodapé esvazia até a próxima troca; um clique ou o OK do controle adianta a troca, e segurar pausa a contagem. Gols e assistências têm fundo branco, com o time no colete.
 
 ## Pendências
 

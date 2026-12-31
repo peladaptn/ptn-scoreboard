@@ -40,6 +40,12 @@
 **Aguardando sorteio**
 - Sem noite preparada, a abertura mostra os quatro coletes e "Aguardando sorteio". Quando os times chegam, eles entram no lugar. `DELETE /placar` volta para essa espera.
 
+**Troca de tela**
+- Na tabela, nos gols e nas assistências, uma linha sobre o rodapé esvazia nos 10 segundos até a próxima tela.
+- Segurar o clique, o toque ou o OK pausa a contagem, como em um story. Ao soltar, ela continua de onde parou, sem trocar de tela.
+- Descartados: anel com número no lugar do escudo (parecia contar para o próximo jogo), traços no topo, ícones no rodapé e anel no topo.
+- Clique, toque ou OK do controle vai para a próxima tela e recomeça a contagem. Nessas telas, o clique não abre mais a tela cheia; na abertura e no jogo, continua abrindo.
+
 **Testes**
 - Telão e simulador juntos, em um banco local: noites de 8 e de 16 jogos, pausa, recarga, reenvio e desfazer gol.
 - Regras de acesso: 16 casos, incluindo anônimo, conta fora da lista e dados fora do formato.
