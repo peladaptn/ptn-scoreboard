@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ptn-scoreboard</title>
+<meta name="claude:search" content="Telão de placar para uma noite de futsal, feito para monitor ou TV. Mostra em destaque o cronômetro regressivo de 6 minutos, o placar, autores dos gols, passes e o próximo jogo, a escalação antes de cada partida, e alterna tabela e artilheiros entre os jogos. Traz botões de teste para simular gols e encerrar jogos. Abre a noite com o escudo e os quatro times. O fundo do relógio esvazia conforme o tempo passa. Placar eletrônico, scoreboard, pelada.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Bungee&family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Sofia+Sans:wght@400;600;800;900&display=swap">
+<style>
+:root{--navy:#0d0e11;--ink:#0d0e11}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:500 16px/1.5 Anybody,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.tv{container-type:size;width:100%;max-height:78vh;aspect-ratio:16/9;margin:auto;background:var(--navy);color:#fff;overflow:hidden;position:relative}
+body.cheia{overflow:hidden;background:var(--navy)}
+body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio:auto;z-index:5}
+.tv{font-family:Anybody,sans-serif;font-stretch:78%}.tm{font:400 .92em/1 Bungee,sans-serif}
+.tv *{--u:min(1cqh,.5625cqw)}
+.tela{position:absolute;inset:0;display:grid}
+#jogo{grid-template-rows:minmax(0,56fr) minmax(0,35fr) auto;gap:calc(1*var(--u)) 0}
+.faixa{display:flex;justify-content:space-between;align-items:center;gap:calc(3*var(--u));padding:calc(2*var(--u)) calc(4*var(--u));font-size:calc(4.6*var(--u));line-height:1.15;font-weight:600}
+.lados{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);position:relative}
+.lados{gap:calc(1*var(--u))}
+.lado,#gol,#linhas tr,#linhas2 tr{background-image:radial-gradient(circle at center,rgb(13 14 17/.13) 28%,transparent 30%);background-size:calc(1.7*var(--u)) calc(1.7*var(--u))}
+.lado{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:calc(4*var(--u));padding:calc(2*var(--u)) calc(4*var(--u));text-align:right}
+#l1{grid-template-columns:auto minmax(0,1fr);text-align:left}#l1 .num{order:-1}
+.nome{font:400 calc(6.9*var(--u))/1.1 Bungee,"Arial Black",sans-serif;white-space:nowrap}
+.num{font:900 calc(38*var(--u))/.8 "Sofia Sans Extra Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums}
+.gols{font-size:calc(4.4*var(--u));line-height:1.15;margin-top:calc(1*var(--u))}
+.gols b{font-weight:800}
+.rel{position:relative;display:grid;place-items:center;background:var(--navy);color:#fff;overflow:hidden}
+.rel b{font:900 calc(71*var(--u))/.8 "Sofia Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#fill{position:absolute;inset:0;background:#48494c;transform-origin:left;transition:transform .25s linear}
+.rel b{position:relative;display:flex}
+.d{position:relative;display:block;width:.6em;height:.8em;overflow:hidden;text-align:center}.d.s{width:.32em}
+.d i{position:absolute;inset:0;font-style:normal}
+.d .e{animation:entra .28s cubic-bezier(.2,.9,.3,1)}.d .x{animation:sai .28s ease-in forwards}
+@keyframes entra{from{transform:translateY(100%)}}@keyframes sai{to{transform:translateY(-100%)}}
+.rel.dez b{animation:bate 1s infinite}@keyframes bate{0%{transform:scale(1.05)}35%{transform:none}}
+.rel.fim #fill{background:#c9c9cc}
+.rel.fim{background:#fff;color:var(--navy)}.rel.fim~.prox{background:var(--navy);color:#fff}
+.ic{height:1.3em;width:auto;vertical-align:-.3em;margin-right:.25em;overflow:visible}
+.gols .ic{height:1.2em;vertical-align:-.26em}.gols .g{display:flex;align-items:center;white-space:nowrap}#l0 .g{justify-content:flex-end}.g .ic{flex:none;margin-right:.3em}.g .mi{flex:none;margin:0 .45em 0 .3em}#l0 .g .mi:last-child{margin-right:0}
+.nm{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.ps{flex-shrink:1.3}
+.num.dd{font-size:calc(29*var(--u))}.lado:has(.dd){gap:calc(2.5*var(--u));padding-inline:calc(3*var(--u))}.lado:has(.dd) .g .ic[aria-label=Passe]{height:1em}
+.mais{background:var(--navy);color:#fff;border-radius:9em;padding:.12em .65em;font-size:.92em;margin-top:.15em}
+.esc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#times .esc{-webkit-line-clamp:2}
+.t .cx{display:inline-block;max-width:calc(74*var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+#gol span{max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prox{--linha:var(--navy)}.rel.fim~.prox{--linha:#fff}
+#rel{grid-area:1/1}#jogo .lados{grid-area:2/1}#jogo .prox{grid-area:3/1}
+#gol{grid-row:2/4;grid-column:1;z-index:3;display:grid;align-content:center;justify-items:center;text-align:center;overflow:hidden}
+#gol.on{animation:abre .3s cubic-bezier(.2,.9,.3,1)}@keyframes abre{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+.quem{display:flex;align-items:center;gap:calc(5*var(--u))}.quem .ic{height:calc(25*var(--u));margin:0;animation:rola .8s cubic-bezier(.15,.8,.3,1)}
+@keyframes rola{from{transform:translateX(-90cqw) rotate(-720deg)}}
+#gol span .ic{height:1.7em;margin-right:.4em;vertical-align:-.45em}
+#gol strong{display:flex;white-space:pre;font:900 calc(22*var(--u))/1.05 Anybody,"Arial Black",sans-serif}
+#gol strong i{font-style:normal;animation:letra .45s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes letra{from{transform:translateY(120%) scaleY(1.6)}}
+#gol span{font-size:calc(6.5*var(--u));line-height:1.3;font-weight:800}
+#tabela,#artil{grid-template-rows:auto minmax(0,1fr) auto}
+#tabela h2,#artil h2{margin:0;font:900 calc(6.8*var(--u))/1.1 Anybody,"Arial Black",sans-serif}
+#tabela table,#artil table{width:100%;height:100%;border-collapse:collapse;font-size:calc(6.4*var(--u));line-height:1.1;font-variant-numeric:tabular-nums}
+#tabela th,#artil th{font-size:calc(4.2*var(--u));font-weight:600;padding:0 calc(2*var(--u))}
+#tabela td,#artil td{padding:0 calc(2*var(--u));text-align:center;font-weight:600;font-family:"Sofia Sans",sans-serif}
+#tabela th:first-child,.tela .t,#tabela td:first-child,#artil th:first-child,#artil td:first-child{text-align:left;padding-left:calc(4*var(--u))}
+#tabela .t,#artil .t{font:900 calc(7.6*var(--u))/1.1 Anybody,"Arial Black",sans-serif;font-stretch:90%}#tabela .t{font:400 calc(7.2*var(--u))/1.1 Bungee,"Arial Black",sans-serif}#tabela td:first-child,#artil td:first-child{font:900 calc(12*var(--u))/.9 "Sofia Sans Extra Condensed",Impact,sans-serif}
+#linhas tr,#linhas2 tr{animation:linha .4s cubic-bezier(.2,.9,.3,1) backwards}@keyframes linha{from{transform:translateX(-100%)}}
+#tabela .p,#artil .p{font-weight:800;font-size:1.25em}
+.tela .t{padding-left:0!important;text-align:left!important}#gol{position:relative}#tabela td:first-child,#artil td:first-child{width:1.2em}
+.sobe{width:calc(9*var(--u))}.sobe svg{height:calc(7*var(--u));display:block;margin:auto}
+.f{display:inline-grid;place-items:center;width:calc(7*var(--u));height:calc(7*var(--u));margin:0 calc(.5*var(--u));border-radius:50%;font-size:calc(4.6*var(--u));font-weight:900;line-height:1;border:calc(.6*var(--u)) solid currentColor}
+.f.V{background:#fff;color:#0d0e11;border-color:#fff}.f.D{background:#0d0e11;color:#fff;border-color:#0d0e11}
+#tabela h2,#artil h2{display:flex;align-items:center;gap:calc(2.5*var(--u))}
+.tela h2 img{height:calc(14*var(--u));margin:calc(-1*var(--u)) 0}
+#abre{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
+.marca{display:grid;align-content:center;justify-items:center;gap:calc(4*var(--u))}
+.marca img{height:calc(68*var(--u));animation:chega .7s cubic-bezier(.2,1.3,.4,1)}@keyframes chega{from{transform:scale(.4);opacity:0}}
+.marca b{font:900 calc(6*var(--u))/1.1 Anybody,"Arial Black",sans-serif}
+#times{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:calc(1*var(--u))}
+#times div{display:grid;align-content:center;padding:0 calc(5*var(--u));background-image:radial-gradient(circle at center,rgb(13 14 17/.13) 28%,transparent 30%);background-size:calc(1.7*var(--u)) calc(1.7*var(--u));animation:linha2 .5s cubic-bezier(.2,.9,.3,1) backwards}
+@keyframes linha2{from{transform:translateX(100%)}}
+#varre{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;visibility:hidden}
+#varre i{position:absolute;inset:0 -30%;transform:translateX(-140%) skewX(-18deg)}
+#varre.on{visibility:visible}#varre.on i{animation:varre .95s cubic-bezier(.6,0,.35,1) both}
+#varre.on i:nth-child(2){animation-delay:.09s}#varre.on i:nth-child(3){animation-delay:.18s}
+@keyframes varre{to{transform:translateX(140%) skewX(-18deg)}}
+@media (prefers-reduced-motion:reduce){#varre{display:none}}
+.esc{font-size:calc(5*var(--u));line-height:1.2;font-weight:600}
+.fx{position:absolute;inset:0;width:100%;height:100%}#gol>*:not(.fx){position:relative}
+.fx .on1{animation:onda 3s linear infinite}.fx .on2{animation:onda 5s linear infinite reverse}@keyframes onda{to{transform:translateX(-40px)}}
+.fx .gira{transform-origin:80px 22px;animation:gira 14s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.fx .pisca{animation:pisca 1.1s ease-in-out infinite alternate}@keyframes pisca{from{opacity:.25}}
+.fx .fogo{transform-origin:0 44px;animation:fogo .7s ease-in-out infinite alternate}@keyframes fogo{from{transform:scaleY(.72)}}
+.prox{background:#fff;color:var(--navy)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="bola" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20.8" fill="#fff"/><path d="M36.7 8.0A20.5 20.5 0 1 1 5.6 33.0A23.0 23.0 0 0 0 36.7 8.0Z" fill="#c3cbe6"/><path d="M22.8 23.9L24.0 22.9L25.2 21.9L26.4 21.0L27.6 20.0L28.7 19.1M23.7 32.3L25.1 32.9L26.5 33.5L27.8 34.1L29.2 34.5L30.5 35.0M10.9 28.5L9.7 28.4L8.7 28.3L7.7 28.2L6.8 28.0L6.0 27.8M16.3 35.1L16.3 36.3L16.2 37.4L16.3 38.5L16.3 39.5L16.4 40.4M14.9 21.6L14.5 20.2L14.2 18.7L14.0 17.3L13.8 16.0L13.6 14.7M36.2 22.1L36.5 23.6L36.8 25.1L36.9 26.6L37.0 28.1L37.0 29.6M34.0 9.6L33.9 8.7L33.7 7.8L33.4 7.1L33.1 6.5L32.8 5.9M27.4 11.4L26.0 10.8L24.5 10.3L23.1 9.9L21.6 9.5L20.2 9.3M39.5 16.2L40.4 16.6L41.2 17.0L42.0 17.4L42.7 17.9L43.2 18.5M37.2 39.0L37.2 39.4L37.1 39.7L37.0 39.9M30.5 40.8L29.3 41.5L28.0 42.1L26.6 42.6L25.2 43.0L23.9 43.3M41.2 32.1L42.0 31.1L42.7 30.1L43.3 29.0L43.7 27.9L44.1 26.8M24.9 3.6L23.7 3.7L22.4 3.9L21.2 4.2L20.0 4.6L18.9 5.2M6.1 33.6L6.9 35.0L7.8 36.2L8.8 37.4L9.9 38.6L11.0 39.6M4.7 20.1L5.2 18.8L5.8 17.5L6.5 16.2L7.4 15.0L8.3 13.9M11.5 8.0L11.2 8.0" fill="none" stroke="#0d0e11" stroke-width="2.6" stroke-linecap="round"/><path d="M16.3 35.1L17.7 34.7L19.2 34.2L20.7 33.6L22.2 33.0L23.7 32.3L23.5 30.7L23.4 29.0L23.2 27.3L23.0 25.6L22.8 23.9L21.2 23.4L19.6 23.0L17.9 22.5L16.4 22.0L14.9 21.6L13.9 23.0L13.0 24.4L12.2 25.8L11.5 27.2L10.9 28.5L11.8 29.9L12.8 31.3L13.9 32.7L15.1 33.9ZM34.0 9.6L32.8 9.8L31.5 10.0L30.1 10.4L28.8 10.8L27.4 11.4L27.7 12.8L28.0 14.2L28.3 15.8L28.5 17.4L28.7 19.1L30.3 19.6L31.9 20.2L33.4 20.8L34.9 21.4L36.2 22.1L37.0 20.8L37.8 19.6L38.5 18.4L39.0 17.3L39.5 16.2L38.6 14.8L37.6 13.3L36.4 12.0L35.2 10.7ZM41.2 32.1L40.6 31.7L39.9 31.2L39.0 30.7L38.1 30.2L37.0 29.6L35.9 30.8L34.6 31.9L33.3 33.0L31.9 34.0L30.5 35.0L30.6 36.3L30.6 37.6L30.6 38.8L30.6 39.8L30.5 40.8L32.0 40.7L33.4 40.4L34.7 40.1L36.0 39.6L37.2 39.0L38.2 37.8L39.1 36.5L39.9 35.1L40.6 33.6ZM24.1 3.5L24.3 3.5L24.4 3.5L24.6 3.5L24.7 3.5L24.9 3.6L26.5 3.8L28.1 4.1L29.7 4.6L31.3 5.2L32.8 5.9L33.8 6.2L34.7 6.5L35.5 7.1L36.3 7.6L37.1 8.2L36.4 7.6L35.5 7.0L34.6 6.5L33.7 5.9L32.6 5.4L30.9 4.7L29.2 4.2L27.4 3.8L25.7 3.6ZM4.3 29.7L4.6 30.5L4.9 31.4L5.2 32.2L5.6 32.9L6.1 33.6L5.9 32.6L5.7 31.5L5.7 30.3L5.8 29.0L6.0 27.8L5.5 26.3L5.1 24.7L4.8 23.2L4.7 21.6L4.7 20.1L4.2 20.3L3.9 20.5L3.8 20.7L3.7 20.9L3.7 21.1L3.5 22.8L3.5 24.5L3.6 26.3L3.9 28.0ZM23.1 44.5L23.3 44.5L23.4 44.4L23.6 44.2L23.8 43.8L23.9 43.3L22.4 43.0L20.8 42.5L19.3 41.9L17.8 41.2L16.4 40.4L15.2 40.4L14.1 40.4L13.0 40.2L12.0 40.0L11.0 39.6L11.7 40.3L12.5 40.9L13.3 41.5L14.2 42.0L15.0 42.4L16.6 43.1L18.2 43.7L19.8 44.1L21.5 44.3ZM11.5 8.0L10.7 9.0L9.9 10.1L9.2 11.3L8.7 12.6L8.3 13.9L9.1 13.9L10.1 14.0L11.2 14.1L12.4 14.4L13.6 14.7L14.8 13.4L16.1 12.3L17.4 11.2L18.8 10.2L20.2 9.3L19.9 8.2L19.6 7.3L19.3 6.5L19.1 5.7L18.9 5.2L17.3 5.5L15.8 5.9L14.3 6.5L12.8 7.2ZM44.1 19.7L43.8 18.5L43.4 17.4L43.0 16.3L42.5 15.2L42.0 14.3L42.4 15.0L42.8 15.8L43.1 16.7L43.2 17.5L43.2 18.5L43.6 20.1L44.0 21.8L44.2 23.5L44.2 25.2L44.1 26.8L44.2 27.1L44.2 27.3L44.2 27.6L44.1 27.8L44.1 28.0L44.3 26.5L44.5 24.9L44.5 23.2L44.3 21.5Z" fill="#0d0e11" stroke="#0d0e11" stroke-width="1.56" stroke-linejoin="round"/><circle cx="24" cy="24" r="20.9" fill="none" stroke="#0d0e11" stroke-width="3.6"/></symbol>
+<symbol id="bola-g" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.1" fill="#fff"/><path d="M37.5 7.0A21.8 21.8 0 1 1 4.4 33.6A24.4 24.4 0 0 0 37.5 7.0Z" fill="#c3cbe6"/><path d="M22.8 23.9L24.0 22.9L25.3 21.8L26.6 20.8L27.8 19.7L29.0 18.8M23.7 32.8L25.2 33.5L26.6 34.1L28.1 34.7L29.5 35.2L30.9 35.7M10.0 28.8L8.8 28.7L7.7 28.6L6.7 28.4L5.7 28.3L4.9 28.1M15.9 35.8L15.8 37.1L15.8 38.3L15.8 39.4L15.8 40.5L15.9 41.4M14.3 21.4L13.9 19.9L13.6 18.4L13.3 16.9L13.1 15.4L13.0 14.1M37.0 21.9L37.3 23.5L37.6 25.2L37.7 26.8L37.8 28.4L37.9 29.9M34.6 8.7L34.5 7.7L34.3 6.8L34.0 6.0L33.7 5.3L33.4 4.8M27.6 10.6L26.1 10.0L24.5 9.4L23.0 9.0L21.5 8.6L20.0 8.4M40.4 15.7L41.4 16.1L42.3 16.5L43.1 17.0L43.8 17.6L44.4 18.1M38.0 40.0L38.0 40.4L38.0 40.7L37.8 40.9M31.0 41.9L29.6 42.6L28.2 43.3L26.8 43.8L25.3 44.3L23.9 44.6M42.3 32.6L43.1 31.6L43.8 30.5L44.5 29.3L45.0 28.2L45.4 27.0M24.9 2.3L23.6 2.4L22.3 2.6L21.1 3.0L19.8 3.4L18.6 4.0M5.0 34.3L5.8 35.6L6.8 37.0L7.9 38.3L9.0 39.5L10.2 40.6M3.4 19.9L4.0 18.5L4.6 17.1L5.4 15.7L6.3 14.5L7.3 13.2M10.7 7.0L10.4 7.0" fill="none" stroke="#0d0e11" stroke-width="1.1" stroke-linecap="round"/><path d="M15.9 35.8L17.3 35.4L18.9 34.8L20.5 34.2L22.1 33.5L23.7 32.8L23.5 31.1L23.3 29.4L23.1 27.5L22.9 25.7L22.8 23.9L21.0 23.4L19.3 22.9L17.5 22.4L15.9 21.9L14.3 21.4L13.3 22.9L12.3 24.4L11.5 25.9L10.7 27.4L10.0 28.8L11.0 30.3L12.1 31.8L13.3 33.2L14.6 34.6ZM34.6 8.7L33.3 8.9L32.0 9.1L30.5 9.5L29.1 10.0L27.6 10.6L27.9 12.0L28.2 13.6L28.5 15.3L28.8 17.0L29.0 18.8L30.7 19.3L32.4 20.0L34.0 20.6L35.6 21.3L37.0 21.9L37.9 20.6L38.7 19.4L39.4 18.1L40.0 16.9L40.4 15.7L39.5 14.2L38.4 12.7L37.2 11.2L36.0 9.9ZM42.3 32.6L41.6 32.2L40.9 31.7L40.0 31.2L38.9 30.6L37.9 29.9L36.6 31.2L35.3 32.4L33.9 33.6L32.4 34.7L30.9 35.7L31.0 37.1L31.1 38.4L31.1 39.7L31.0 40.9L31.0 41.9L32.5 41.7L34.0 41.5L35.4 41.1L36.8 40.6L38.0 40.0L39.1 38.7L40.1 37.3L40.9 35.8L41.7 34.2ZM24.1 2.2L24.3 2.2L24.4 2.2L24.6 2.2L24.8 2.2L24.9 2.3L26.6 2.5L28.4 2.8L30.1 3.3L31.8 4.0L33.4 4.8L34.4 5.0L35.4 5.4L36.3 6.0L37.1 6.6L37.9 7.2L37.1 6.6L36.3 6.0L35.3 5.4L34.3 4.8L33.2 4.2L31.4 3.5L29.5 2.9L27.7 2.5L25.8 2.3ZM3.1 30.0L3.3 30.9L3.7 31.8L4.0 32.7L4.4 33.5L5.0 34.3L4.7 33.1L4.5 31.9L4.5 30.7L4.6 29.4L4.9 28.1L4.3 26.5L3.9 24.8L3.6 23.1L3.4 21.5L3.4 19.9L3.0 20.0L2.7 20.2L2.5 20.5L2.4 20.7L2.4 21.0L2.2 22.7L2.2 24.6L2.3 26.4L2.6 28.3ZM23.1 45.8L23.2 45.8L23.4 45.7L23.6 45.5L23.7 45.1L23.9 44.6L22.3 44.2L20.6 43.7L19.0 43.1L17.4 42.3L15.9 41.4L14.7 41.5L13.4 41.4L12.3 41.3L11.2 41.0L10.2 40.6L10.9 41.3L11.7 42.0L12.6 42.6L13.5 43.1L14.5 43.6L16.1 44.3L17.8 44.9L19.6 45.3L21.4 45.6ZM10.7 7.0L9.8 8.0L9.0 9.2L8.3 10.5L7.7 11.8L7.3 13.2L8.2 13.3L9.2 13.3L10.4 13.5L11.7 13.8L13.0 14.1L14.2 12.8L15.6 11.5L17.0 10.3L18.5 9.3L20.0 8.4L19.6 7.2L19.3 6.2L19.0 5.3L18.8 4.6L18.6 4.0L16.9 4.3L15.2 4.8L13.6 5.4L12.1 6.2ZM45.3 19.5L45.0 18.2L44.6 16.9L44.2 15.8L43.7 14.7L43.2 13.6L43.6 14.5L44.0 15.3L44.3 16.2L44.4 17.1L44.4 18.1L44.9 19.8L45.2 21.6L45.4 23.4L45.5 25.2L45.4 27.0L45.5 27.3L45.5 27.5L45.5 27.8L45.4 28.0L45.4 28.3L45.6 26.7L45.8 24.9L45.8 23.1L45.6 21.3Z" fill="#0d0e11" stroke="#0d0e11" stroke-width="0.66" stroke-linejoin="round"/><circle cx="24" cy="24" r="22.2" fill="none" stroke="#0d0e11" stroke-width="2.1"/></symbol>
+<symbol id="passe" viewBox="0 0 82 48"><g transform="rotate(-9 28 30) translate(1 3)"><path d="M5 6.500C8.500 10 14.500 9.500 18 4.500L25.500 7C28 13.500 34 17.500 42 19.800 50 22 55 25 55.500 32.500L54.800 38.500H7C3.800 38.500 3 36.500 3.200 33.500 3.600 25 6 17 3.500 8Z" fill="#0d0e11" stroke="#0d0e11" stroke-width="5" stroke-linejoin="round"/>
+<path d="M5 6.500C8.500 10 14.500 9.500 18 4.500L25.500 7C28 13.500 34 17.500 42 19.800 50 22 55 25 55.500 32H3.300C3.800 24 6 17 3.500 8Z" fill="#fff"/>
+<path d="M3.300 32C3.700 26 5 21 4.800 14.500 9 23 20 28 34 27 42 26.500 50 26.300 54.500 28.500 55.200 29.600 55.500 30.800 55.500 32Z" fill="#c3cbe6"/>
+<path d="M41 19.600C39 23 39.500 26 42.500 32H55.500C55 25 50 22 41 19.600Z" fill="#c3cbe6" opacity=".75"/>
+<path d="M13 31.500C17 22 22 19 29 17.500 25 22 23 26 22.500 31.500Z" fill="#7d8594"/>
+<path d="M22.500 13.500 28 9.800M26.500 17.500 32 13.500M31.500 20.500 36.500 16.400" stroke="#0d0e11" stroke-width="2.400" stroke-linecap="round"/>
+<path d="M3.200 32.500H55.600C55.800 36.500 54.500 38.500 51.500 38.500H7.500C4.300 38.500 3 36.500 3.200 32.500Z" fill="#7d8594"/><path d="M10 38.500V35.500M18 38.500V35.500M26 38.500V35.500M34 38.500V35.500M42 38.500V35.500" stroke="#0d0e11" stroke-width="1.600"/></g><g transform="translate(58.500 21.500) scale(.5)"><use href="#bola" width="48" height="48"/></g><path d="M66 6 70 1.500M74.500 12 80 9.500" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="chuteira" viewBox="0 0 62 46"><g transform="translate(1.500 2)"><path d="M5 6.500C8.500 10 14.500 9.500 18 4.500L25.500 7C28 13.500 34 17.500 42 19.800 50 22 55 25 55.500 32.500L54.800 38.500H7C3.800 38.500 3 36.500 3.200 33.500 3.600 25 6 17 3.500 8Z" fill="#0d0e11" stroke="#0d0e11" stroke-width="5" stroke-linejoin="round"/>
+<path d="M5 6.500C8.500 10 14.500 9.500 18 4.500L25.500 7C28 13.500 34 17.500 42 19.800 50 22 55 25 55.500 32H3.300C3.800 24 6 17 3.500 8Z" fill="#ffc72e"/>
+<path d="M3.300 32C3.700 26 5 21 4.800 14.500 9 23 20 28 34 27 42 26.500 50 26.300 54.500 28.500 55.200 29.600 55.500 30.800 55.500 32Z" fill="#d18f0c"/>
+<path d="M41 19.600C39 23 39.500 26 42.500 32H55.500C55 25 50 22 41 19.600Z" fill="#d18f0c" opacity=".75"/>
+<path d="M13 31.500C17 22 22 19 29 17.500 25 22 23 26 22.500 31.500Z" fill="#fff0b0"/>
+<path d="M22.500 13.500 28 9.800M26.500 17.500 32 13.500M31.500 20.500 36.500 16.400" stroke="#0d0e11" stroke-width="2.400" stroke-linecap="round"/>
+<path d="M3.200 32.500H55.600C55.800 36.500 54.500 38.500 51.500 38.500H7.500C4.300 38.500 3 36.500 3.200 32.500Z" fill="#fff0b0"/><path d="M10 38.500V35.500M18 38.500V35.500M26 38.500V35.500M34 38.500V35.500M42 38.500V35.500" stroke="#0d0e11" stroke-width="1.600"/></g></symbol>
+<symbol id="colete" viewBox="0 0 48 48"><path d="M15 3.500C15.500 11 19 15.500 24 15.500S32.500 11 33 3.500L40.500 5.500C39.800 14 41 19.500 45 22.500V44.500H3V22.500C7 19.500 8.200 14 7.500 5.500Z" fill="#0d0e11" stroke="#0d0e11" stroke-width="5" stroke-linejoin="round"/><path d="M15 3.500C15.500 11 19 15.500 24 15.500S32.500 11 33 3.500L40.500 5.500C39.800 14 41 19.500 45 22.500V44.500H3V22.500C7 19.500 8.200 14 7.500 5.500Z" fill="currentColor"/><path d="M24 15.500C29 15.500 32.500 11 33 3.500L40.500 5.500C39.800 14 41 19.500 45 22.500V44.500H31C35 34 33 24 24 15.500Z" fill="#0d0e11" opacity=".2"/><path d="M15 3.500C15.500 11 19 15.500 24 15.500S32.500 11 33 3.500" fill="none" stroke="#fff" stroke-width="3"/><path d="M3 38.500H45" stroke="#fff" stroke-width="3" opacity=".9"/><path d="M15 3.500C15.500 11 19 15.500 24 15.500S32.500 11 33 3.500L40.500 5.500C39.800 14 41 19.500 45 22.500V44.500H3V22.500C7 19.500 8.200 14 7.500 5.500Z" fill="none" stroke="var(--linha,#fff)" stroke-width="2.200" stroke-linejoin="round"/></symbol>
+<symbol id="apito" viewBox="0 0 60 48"><path d="M20 13H55.500V25H35.800A16 16 0 1 1 20 13Z" fill="#0d0e11" stroke="#0d0e11" stroke-width="5" stroke-linejoin="round"/><path d="M20 13H55.500V25H35.800A16 16 0 1 1 20 13Z" fill="#ffc72e"/><path d="M35.800 25A16 16 0 0 1 5 34.500C14 40 28 37 30 25H55.500V20.500H20" fill="#d18f0c" opacity=".9"/><path d="M20 13H55.500V25H35.800A16 16 0 1 1 20 13Z" fill="none" stroke="#0d0e11" stroke-width="2.400" stroke-linejoin="round"/><path d="M29 13V19.500H37.500L41 13Z" fill="#0d0e11"/><circle cx="20" cy="29" r="6.200" fill="#0d0e11"/><circle cx="21.500" cy="30.500" r="3" fill="#fff"/><path d="M13 7 11 2M21 6V1M29 7 31 2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="taca" viewBox="0 0 48 48"><path d="M13 4H35V8H44C44 19 40 25 32.500 26.500 30.800 29 29 30.500 27 31.300V37H33V44H15V37H21V31.300C19 30.500 17.200 29 15.500 26.500 8 25 4 19 4 8H13Z" fill="#0d0e11" stroke="#0d0e11" stroke-width="5" stroke-linejoin="round"/><path d="M13 10.500H6.500C7 17.500 10 22 15.500 23.500M35 10.500H41.500C41 17.500 38 22 32.500 23.500" fill="none" stroke="#d18f0c" stroke-width="3.600"/><path d="M13 4H35V17C35 25 31 31.500 24 31.500S13 25 13 17Z" fill="#ffc72e"/><path d="M27 4H35V17C35 25 31 31.500 24 31.500 28.500 27 29.500 16 27 4Z" fill="#d18f0c"/><path d="M16.500 7.500V17C16.500 20.500 17.500 23.500 19 25.500" fill="none" stroke="#fff0b0" stroke-width="2.600" stroke-linecap="round"/><path d="M21.500 31H26.500V38H21.500Z" fill="#d18f0c"/><path d="M15 37.500H33V44H15Z" fill="#ffc72e"/><path d="M19 40.800H29" stroke="#0d0e11" stroke-width="2.200"/><path d="M23.500 10.500 25.200 14.200 29.200 14.600 26.200 17.300 27.100 21.300 23.500 19.200 19.900 21.300 20.800 17.300 17.800 14.600 21.800 14.200Z" fill="#fff"/></symbol>
+<symbol id="toca" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#12b05a"/><path d="M19 14.500 34 24 19 33.500Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></symbol>
+<symbol id="para" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#ffc72e"/><path d="M18.500 16V32M29.500 16V32" stroke="#0d0e11" stroke-width="6.500" stroke-linecap="round"/></symbol>
+<symbol id="prox-i" viewBox="0 0 66 48"><path d="M10 3H63L56 45H3Z" fill="#0d0e11" stroke="#0d0e11" stroke-width="4" stroke-linejoin="round"/><path d="M18 15 29 24 16 33ZM33 15 44 24 31 33Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M51.500 14.500 48.500 33.500" stroke="#fff" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="sobe" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#12b05a" stroke="#fff" stroke-width="3"/><path d="M14 28 24 17 34 28" fill="none" stroke="#fff" stroke-width="6.500" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="desce" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#0d0e11" stroke="#fff" stroke-width="3"/><path d="M14 20 24 31 34 20" fill="none" stroke="#fff" stroke-width="6.500" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="igual" viewBox="0 0 48 48"><path d="M14 24H34" stroke="currentColor" stroke-width="6.500" stroke-linecap="round" opacity=".7"/></symbol>
+</svg>
+<main class="tv" id="tv" aria-label="ptn-scoreboard">
+  <section class="tela" id="jogo">
+    <div class="rel" id="rel"><i id="fill"></i><b id="tempo" role="timer"></b></div>
+    <div class="lados"><div class="lado" id="l0"></div><div class="lado" id="l1"></div></div>
+    <div class="faixa prox"><span id="prox"></span><span><span id="sub"></span>, <span id="qual"></span></span></div>
+    <div id="gol" hidden aria-live="polite"></div>
+  </section>
+  <section class="tela" id="abre" hidden>
+    <div class="marca"><img src="escudo.svg" alt="Escudo da Patronato"><b>Pelada Patronato</b></div>
+    <div id="times"></div>
+  </section>
+  <section class="tela" id="tabela" hidden>
+    <div class="faixa"><h2><img src="escudo.svg" alt=""><span id="ttab">Tabela</span></h2><span id="ult"></span></div>
+    <table><thead><tr><th colspan="3">Time<th>P<th>J<th>SG<th><svg class="ic" viewBox="0 0 48 48" role="img" aria-label="Gols marcados" style="margin:0;height:1.4em"><use href="#bola"/></svg><th>Campanha</tr></thead><tbody id="linhas"></tbody></table>
+    <div class="faixa prox"><span id="prox2"></span></div>
+  </section>
+  <section class="tela" id="artil" hidden>
+    <div class="faixa"><h2><img src="escudo.svg" alt="">Artilheiros da noite</h2><svg class="ic" viewBox="0 0 62 46" aria-hidden="true" style="height:2.3em;margin:-.4em 0"><use href="#chuteira"/></svg></div>
+    <table><thead><tr><th colspan="2">Jogador<th><svg class="ic" viewBox="0 0 48 48" role="img" aria-label="Gols"><use href="#bola"/></svg>Gols<th><svg class="ic" viewBox="0 0 82 48" role="img" aria-label="Passes"><use href="#passe"/></svg>Passes</tr></thead><tbody id="linhas2"></tbody></table>
+    <div class="faixa prox"><span id="prox3"></span></div>
+  </section>
+  <div id="varre" aria-hidden="true"><i></i><i></i><i></i></div>
+</main>
+<style>
+.ctl{max-width:900px;margin:auto;padding:20px 16px 40px}
+.ctl h1{font-size:22px;line-height:1.2;margin:0 0 4px}
+.ctl p{margin:0 0 16px;max-width:65ch}
+.bt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+button{font:600 16px/1.2 Anybody,system-ui,sans-serif;min-height:52px;padding:8px 12px;border:2px solid var(--navy);border-radius:8px;background:#fff;color:var(--navy);cursor:pointer}
+button.m{background:var(--navy);color:#fff}
+button:focus-visible{outline:3px solid #d4202c;outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+#b-tv{display:grid;place-items:center;min-height:52px;border:2px solid var(--navy);border-radius:8px;font-weight:600;color:var(--navy);text-decoration:none;margin-bottom:10px}#b-cheia{width:100%;margin-bottom:10px}
+</style>
+<section class="ctl" id="ctl">
+  <claude-header></claude-header>
+  <h1>Controle de teste</h1>
+  <p>Times, jogos e gols são de exemplo. Em tela cheia, toque no telão para voltar a estes botões.</p>
+  <a class="m" id="b-tv" href="#tv">Rodar demonstração sozinha</a>
+  <button class="m" id="b-cheia">Abrir em tela cheia</button>
+  <div class="bt">
+    <button id="b-ini">Iniciar</button><button id="b-g0"></button><button id="b-g1"></button>
+    <button id="b-desf">Desfazer gol</button><button id="b-dez">Pular para 0:10</button>
+    <button id="b-enc">Encerrar jogo</button><button id="b-tro">Ver artilheiros</button><button id="b-zero">Recomeçar a noite</button>
+  </div>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i),DUR=360;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T={
+ ac:{n:'Azul claro',c:'#62c6f3',t:'#0d0e11',j:['Arthur','TG','Marcellinho','Bizzo']},
+ ae:{n:'Azul escuro',c:'#1d3fa8',t:'#fff',j:['Pinheiro','Pedro Simplício','Marins','PL','Rodrigo Oliveira']},
+ am:{n:'Amarelo',c:'#ffd326',t:'#0d0e11',j:['Guilherme','Nei Jr.','Betto','André']},
+ vm:{n:'Vermelho',c:'#cf1f2b',t:'#fff',j:['Sávio','Lukinhas','Isaque','André Jr.','Nathan']}};
+const JOGOS=[['ac','ae'],['am','vm'],['ac','am'],['ae','vm'],['ac','vm'],['ae','am']];
+// Estado que virá do Firebase. Placar e tabela saem sempre da lista de gols.
+const novo=()=>({jogo:2,fase:'jogo',inicio:null,gasto:130,gols:[
+ {jogo:0,time:'ac',autor:'TG',passe:'Bizzo',seg:70},{jogo:0,time:'ae',autor:'PL',passe:'Marins',seg:150},{jogo:0,time:'ae',autor:'Marins',passe:null,seg:300},
+ {jogo:1,time:'vm',autor:'Isaque',passe:'Nathan',seg:95},{jogo:1,time:'am',autor:'Betto',passe:null,seg:210},
+ {jogo:2,time:'ac',autor:'Marcellinho',passe:'TG',seg:48},{jogo:2,time:'am',autor:'André',passe:'Betto',seg:101}]});
+const KEY='telao-patronato-1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!S||!S.gols)S=novo();
+let som,tocou=false,tg;
+const gasto=()=>Math.min(DUR,S.gasto+(S.inicio?(Date.now()-S.inicio)/1000:0));
+const gols=(j,t)=>S.gols.filter(g=>g.jogo===j&&(!t||g.time===t));
+const forma=(k,n)=>JOGOS.slice(0,n).flatMap(([a,b],i)=>{if(k!==a&&k!==b)return[];const f=gols(i,k).length,c=gols(i,k===a?b:a).length;return[f>c?'V':f===c?'E':'D']});
+const artilharia=()=>{const m={};const o=(t,n)=>m[t+n]??={t,n,g:0,a:0};
+  for(const g of S.gols){o(g.time,g.autor).g++;if(g.passe)o(g.time,g.passe).a++}
+  return Object.values(m).filter(x=>x.g).sort((a,b)=>b.g-a.g||b.a-a.a||a.n.localeCompare(b.n)).slice(0,5)};
+const SETA={1:['sobe','Subiu'],'-1':['desce','Desceu'],0:['igual','Manteve']};
+// Cada time comemora do seu jeito
+const onda=(y,c,o)=>`<path class="${c}" fill="#fff" opacity="${o}" d="M-40 ${y}${'q10 -7 20 0t20 0'.repeat(7)}V50H-40Z"/>`;
+const FX={
+ ac:()=>onda(22,'on2',.18)+onda(30,'on1',.24)+onda(37,'on2',.3),
+ ae:()=>'<path fill="#fff" opacity=".22" d="M146 5a16 16 0 1 0 9 25 13 13 0 0 1-9-25Z"/>'+Array.from({length:26},(_,i)=>`<circle class="pisca" style="animation-delay:${-i*.37}s" fill="#fff" opacity=".7" cx="${(i*47+9)%160}" cy="${(i*17+4)%42}" r="${.35+i%3*.25}"/>`).join(''),
+ am:()=>`<g class="gira" fill="#fff" opacity=".38">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 80 22)" d="M80 22 68-90H92Z"/>`).join('')}</g>`,
+ vm:()=>Array.from({length:15},(_,i)=>`<path class="fogo" style="animation-delay:${-i*.23}s" fill="${i%2?'#ff8a1f':'#ff5a1f'}" opacity=".5" d="M${i*11-4} 46c-3-9 3-12 4-${20+i*7%11} 6 6 11 12 8 ${20+i*7%11}Z"/>`).join('')};
+let vez=0,tv;
+function mostra(){const f=S.fase==='fim';$('abre').hidden=S.fase!=='abre';$('jogo').hidden=S.fase!=='jogo';$('tabela').hidden=!f||vez===1;$('artil').hidden=!f||vez===0;$('b-tro').textContent=vez?'Ver tabela':'Ver artilheiros';$('b-tro').disabled=!f}
+function roda(){clearInterval(tv);if(S.fase==='fim')tv=setInterval(()=>{vez^=1;mostra()},10000)}
+function varre(){const J=JOGOS[S.jogo],e=$('varre');[T[J[0]].c,'#fff',T[J[1]].c].forEach((c,i)=>e.children[i].style.background=c);e.classList.remove('on');void e.offsetWidth;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1250)}
+const corta=(t,n)=>[...t].length>n?[...t].slice(0,n-1).join('').trim()+'…':t;
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const VB={"bola": "0 0 48 48", "bola-g": "0 0 48 48", "passe": "0 0 82 48", "chuteira": "0 0 62 46", "colete": "0 0 48 48", "apito": "0 0 60 48", "taca": "0 0 48 48", "toca": "0 0 48 48", "para": "0 0 48 48", "prox-i": "0 0 66 48", "sobe": "0 0 48 48", "desce": "0 0 48 48", "igual": "0 0 48 48"};
+const ic=(n,l,st)=>`<svg class="ic" viewBox="${VB[n]}" ${l?`role="img" aria-label="${l}"`:'aria-hidden="true"'}${st?` style="${st}"`:''}><use href="#${n}"/></svg>`;
+const pt=k=>ic('colete','',`color:${T[k].c}`);
+const nt=k=>`${pt(k)}<span class="tm">${T[k].n}</span>`;
+const par=j=>JOGOS[j]?`${nt(JOGOS[j][0])} x ${nt(JOGOS[j][1])}`:'';
+function tabela(n){
+  const r={};
+  for(const k in T)r[k]={k,p:0,j:0,v:0,e:0,d:0,gp:0,gc:0};
+  for(let i=0;i<n&&i<JOGOS.length;i++){const[a,b]=JOGOS[i],x=gols(i,a).length,y=gols(i,b).length;
+    for(const[k,f,c]of[[a,x,y],[b,y,x]]){const o=r[k];o.j++;o.gp+=f;o.gc+=c;f>c?(o.v++,o.p+=3):f===c?(o.e++,o.p++):o.d++}}
+  return Object.values(r).sort((a,b)=>b.p-a.p||b.v-a.v||(b.gp-b.gc)-(a.gp-a.gc)||b.gp-a.gp);
+}
+function digitos(t){const e=$('tempo');
+  if(!e.children.length)e.innerHTML=[...t].map(c=>`<span class="d${c===':'?' s':''}"><i>${c}</i></span>`).join('');
+  [...t].forEach((c,i)=>{const d=e.children[i],v=d.lastElementChild;if(v.textContent===c)return;
+    while(d.children.length>1)d.firstElementChild.remove();
+    v.className='x';const n=document.createElement('i');n.className='e';n.textContent=c;d.append(n);setTimeout(()=>v.remove(),270)})}
+function relogio(){
+  const r=Math.ceil(DUR-gasto());digitos(mmss(r));$('fill').style.transform=`scaleX(${(DUR-gasto())/DUR})`;$('rel').classList.toggle('dez',r<=10&&r>0&&!!S.inicio);
+  $('rel').classList.toggle('fim',r<=30);
+  const e=r===0?['apito','Tempo esgotado']:S.inicio?['toca','Bola rolando']:S.gasto?['para','Parado']:['apito','Vai começar'];
+  if($('sub').dataset.e!==e[1]){$('sub').dataset.e=e[1];$('sub').innerHTML=ic(e[0])+e[1]}
+  if(r===0&&S.inicio&&!tocou){tocou=true;campainha()}
+}
+function campainha(){if(!som)return;try{const o=som.createOscillator(),g=som.createGain();o.type='sawtooth';o.frequency.value=330;g.gain.value=.35;o.connect(g).connect(som.destination);o.start();o.stop(som.currentTime+1.6)}catch{}}
+function pinta(){
+  const J=JOGOS[S.jogo],fim=S.fase==='fim',ultimo=S.jogo===JOGOS.length-1;
+  mostra();const comeca=!S.gasto&&!S.inicio&&!gols(S.jogo).length;
+  $('qual').textContent=`jogo ${S.jogo+1} de ${JOGOS.length}`;
+  J.forEach((k,i)=>{const g=gols(S.jogo,k),v=(g.length>3?g.slice(-2):[...g]).reverse(),l=$('l'+i);l.style.backgroundColor=T[k].c;l.style.color=T[k].t;
+    l.innerHTML=`<div><div class="nome">${T[k].n}</div><div class="gols">${comeca?`<div class="esc">${T[k].j.map(n=>esc(corta(n,16))).join(', ')}</div>`:''}${v.map(x=>`<div class="g">${ic('bola','Gol')}<b class="nm">${esc(x.autor)}</b><b class="mi">${Math.floor(x.seg/60)+1}'</b>${x.passe?`${ic('passe','Passe')}<span class="nm ps">${esc(x.passe)}</span>`:''}</div>`).join('')}${g.length>3?`<div class="g"><b class="mais">+${g.length-2} gols</b></div>`:''}</div></div><div class="num${g.length>9?' dd':''}">${g.length}</div>`;
+    $('b-g'+i).textContent='Gol do '+T[k].n.toLowerCase();$('b-g'+i).disabled=S.fase!=='jogo'});
+  $('prox').innerHTML=ultimo?'Último jogo da noite':ic('prox-i','Próximo jogo','margin-right:.6em')+par(S.jogo+1);
+  const abre=S.fase==='abre';
+  if(abre){$('times').innerHTML=Object.values(T).map((t,i)=>`<div style="background-color:${t.c};color:${t.t};animation-delay:${200+i*110}ms"><span class="nome">${t.n}</span><span class="esc">${t.j.map(n=>esc(corta(n,16))).join(', ')}</span></div>`).join('')}
+  if(fim){$('ttab').textContent=ultimo?'Classificação final':'Tabela';
+    $('ult').innerHTML=`${nt(J[0])} ${gols(S.jogo,J[0]).length} x ${gols(S.jogo,J[1]).length} ${nt(J[1])}`;
+    const n=S.jogo+1,antes=tabela(n-1).map(o=>o.k);
+    $('linhas').innerHTML=tabela(n).map((o,i)=>`<tr style="background-color:${T[o.k].c};color:${T[o.k].t};animation-delay:${i*90}ms"><td>${i+1}<td class="sobe">${n>1?ic(...SETA[Math.sign(antes.indexOf(o.k)-i)]):''}<td class="t">${ultimo&&!i?ic('taca','Campeão'):''}${T[o.k].n}<td class="p">${o.p}<td>${o.j}<td>${o.gp-o.gc>0?'+':''}${o.gp-o.gc}<td>${o.gp}<td>${forma(o.k,n).map(f=>`<span class="f ${f}">${f}</span>`).join('')}</tr>`).join('');
+    $('linhas2').innerHTML=artilharia().map((o,i)=>`<tr style="background-color:${T[o.t].c};color:${T[o.t].t};animation-delay:${i*90}ms"><td>${i+1}<td class="t"><span class="cx">${esc(o.n)}</span>${i?'':ic('chuteira','Artilheiro','margin:0 0 0 .4em')}<td class="p">${o.g}<td>${o.a}</tr>`).join('');
+    $('prox2').innerHTML=$('prox3').innerHTML=ultimo?'Fim da noite':ic('prox-i','Próximo jogo','margin-right:.6em')+par(S.jogo+1)}
+  $('b-ini').textContent=S.inicio?'Pausar':'Iniciar';$('b-ini').disabled=$('b-dez').disabled=S.fase!=='jogo';
+  $('b-desf').disabled=S.fase!=='jogo'||!gols(S.jogo).length;
+  $('b-enc').textContent=abre?'Começar o jogo 1':fim?'Ir para o próximo jogo':'Encerrar jogo';$('b-enc').disabled=fim&&ultimo;
+  relogio();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+}
+function festa(g){const e=$('gol'),t=T[g.time];e.style.backgroundColor=t.c;e.style.color=t.t;
+  const n=[...corta(g.autor,18)];e.innerHTML=`<svg class="fx" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FX[g.time]()}</svg><div class="quem">${ic('bola-g')}<strong style="font-size:calc(${Math.min(22,122/(n.length*.72)).toFixed(1)}*var(--u))">${n.map((c,i)=>`<i style="animation-delay:${i*35}ms">${esc(c)}</i>`).join('')}</strong></div><span>${g.passe?ic('passe')+'Passe de '+esc(g.passe):'Gol do '+t.n.toLowerCase()}</span>`;
+  e.hidden=false;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(tg);tg=setTimeout(()=>e.hidden=true,4000)}
+const some=()=>{clearTimeout(tg);$('gol').hidden=true};
+function marca(i){const k=JOGOS[S.jogo][i],js=T[k].j,a=js[Math.random()*js.length|0],o=js.filter(x=>x!==a),p=Math.random()<.7?o[Math.random()*o.length|0]:null;
+  const g={jogo:S.jogo,time:k,autor:a,passe:p,seg:Math.min(DUR-1,Math.floor(gasto()))};S.gols.push(g);pinta();festa(g)}
+const para=()=>{S.gasto=gasto();S.inicio=null};
+$('b-ini').onclick=()=>{if(S.inicio)para();else if(gasto()<DUR){S.inicio=Date.now();tocou=false}pinta()};
+$('b-g0').onclick=()=>marca(0);$('b-g1').onclick=()=>marca(1);
+$('b-desf').onclick=()=>{const i=S.gols.findLastIndex(g=>g.jogo===S.jogo);if(i>=0)S.gols.splice(i,1);some();pinta()};
+$('b-dez').onclick=()=>{S.gasto=DUR-10;if(S.inicio)S.inicio=Date.now();tocou=false;pinta()};
+$('b-tro').onclick=()=>{vez^=1;mostra();roda()};
+$('b-enc').onclick=()=>{some();vez=0;if(S.fase==='jogo'){para();S.fase='fim'}else{if(S.fase==='fim')S.jogo++;S.fase='jogo';S.gasto=0;S.inicio=null;tocou=false}varre();setTimeout(pinta,430);roda()};
+$('b-zero').onclick=()=>{some();S={jogo:0,fase:'abre',inicio:null,gasto:0,gols:[]};vez=0;tocou=false;pinta();roda()};
+const sai=()=>{td.forEach(clearTimeout);td=[];document.body.classList.remove('cheia');$('ctl').hidden=false};
+$('b-cheia').onclick=()=>{document.body.classList.add('cheia');$('ctl').hidden=true;try{document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}};
+$('tv').onclick=()=>{if(!document.body.classList.contains('cheia'))return;if(location.hash)history.replaceState(null,'',location.pathname+location.search);sai();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)sai()});
+addEventListener('pointerdown',()=>{try{som??=new(window.AudioContext||window.webkitAudioContext)();som.resume()}catch{}});
+setInterval(relogio,200);pinta();roda();
+// #tv abre direto em tela cheia e roda uma noite de demonstração sozinha
+let td=[];
+function demo(){td.forEach(clearTimeout);td=[];const c=i=>$(i).click();let t=0;const d=(s,f)=>{t+=s;td.push(setTimeout(f,t*1000))};
+  c('b-zero');d(7,()=>c('b-enc'));
+  const jogo=ult=>{d(5,()=>c('b-ini'));for(const g of[0,1,0,0,0,1])d(8,()=>c('b-g'+g));d(8,()=>c('b-dez'));d(14,()=>c('b-enc'));if(ult)d(24,demo);else d(24,()=>c('b-enc'))};
+  JOGOS.forEach((_,i)=>jogo(i===JOGOS.length-1))}
+function modo(){if(location.hash==='#tv'){document.body.classList.add('cheia');$('ctl').hidden=true;demo()}else{td.forEach(clearTimeout);td=[]}}
+addEventListener('hashchange',modo);modo();
+}
+</script>
+</body>
+</html>
