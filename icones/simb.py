@@ -54,7 +54,7 @@ sy.append(f'<symbol id="toca" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"
 sy.append(f'<symbol id="para" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="{G}"/><path d="M18.500 16V32M29.500 16V32" stroke="{N}" stroke-width="6.500" stroke-linecap="round"/></symbol>')
 sy.append(f'<symbol id="prox-i" viewBox="0 0 66 48"><path d="M10 3H63L56 45H3Z" fill="{B}" stroke="{B}" stroke-width="4" {J}/><path d="M18 15 29 24 16 33ZM33 15 44 24 31 33Z" fill="#fff" stroke="#fff" stroke-width="3" {J}/><path d="M51.500 14.500 48.500 33.500" stroke="#fff" stroke-width="5" stroke-linecap="round"/></symbol>')
 sy.append(f'<symbol id="sobe" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#12b05a" stroke="#fff" stroke-width="3"/><path d="M14 28 24 17 34 28" fill="none" stroke="#fff" stroke-width="6.500" stroke-linecap="round" {J}/></symbol>')
-sy.append(f'<symbol id="desce" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="{N}" stroke="#fff" stroke-width="3"/><path d="M14 20 24 31 34 20" fill="none" stroke="#fff" stroke-width="6.500" stroke-linecap="round" {J}/></symbol>')
+sy.append(f'<symbol id="desce" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#ff5a1f" stroke="#fff" stroke-width="3"/><path d="M14 20 24 31 34 20" fill="none" stroke="#fff" stroke-width="6.500" stroke-linecap="round" {J}/></symbol>')
 sy.append(f'<symbol id="igual" viewBox="0 0 48 48"><path d="M14 24H34" stroke="currentColor" stroke-width="6.500" stroke-linecap="round" opacity=".7"/></symbol>')
 import re
 VB={re.search(r'id="([^"]+)"',x)[1]:re.search(r'viewBox="([^"]+)"',x)[1] for x in sy}

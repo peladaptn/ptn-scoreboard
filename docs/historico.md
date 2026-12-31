@@ -28,7 +28,9 @@
 
 **Cores do relógio**
 - Verde (`#0a8f55` sobre `#063527`) com a bola rolando, cinza parado, vermelho alaranjado (`#ff5a1f`) nos últimos 30 segundos. No zero, fundo preto e número alaranjado.
-- O verde escuro também é o fundo da tabela e dos artilheiros. O rodapé fica sempre branco.
+- O fundo da tabela e dos artilheiros é o azul escuro do escudo (`#08122a`). O rodapé fica sempre branco.
+- Na tabela, a seta é verde para quem subiu e vermelho alaranjado para quem desceu. Na campanha, vitória e derrota usam as mesmas cores; empate fica só com o contorno.
+- Nos últimos 10 segundos, um "tim" por segundo, mais agudo nos 3 finais. Com o relógio parado, silêncio.
 - Buzina de 2 segundos quando o cronômetro zera. O navegador só libera som depois de um toque ou de uma tecla no aparelho do telão; fora do jogo, um aviso lembra disso.
 - Rosa, roxo e vermelho só no número foram testados no protótipo e não escolhidos.
 

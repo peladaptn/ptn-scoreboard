@@ -97,7 +97,7 @@ A tabela considera os jogos de 0 até o jogo indicado.
 - `gasto`: segundos já jogados antes de `inicio`.
 - `inicio`: use sempre `{".sv": "timestamp"}`, que grava a hora do servidor. A hora do aparelho pode estar errada.
 - Não envie um sinal por segundo: o telão conta sozinho.
-- Quando o tempo acaba, o telão para em 0:00 e toca a buzina. Mudar de tela continua sendo um sinal seu.
+- Nos últimos 10 segundos, o telão toca um "tim" por segundo. Quando o tempo acaba, para em 0:00 e toca a buzina. Mudar de tela continua sendo um sinal seu.
 
 ### Gol
 
