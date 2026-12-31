@@ -48,7 +48,8 @@ Estão em [docs/integracao.md](docs/integracao.md).
 
 ## Pendências
 
-- [ ] Criar o projeto no Firebase e preencher os dois `config.js`.
+- [x] Projeto no Firebase, banco, regras e os dois `config.js` (31/12/2026).
+- [ ] Criar os operadores no Firebase (passos 5 e 6 de docs/firebase.md).
 - [ ] Hospedar o telão e o simulador.
 - [ ] Testar na TV e no monitor, a uns 10 metros.
 - [ ] Confirmar pontuação e desempate.
