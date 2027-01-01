@@ -83,5 +83,19 @@ export function tabela(noite, gols, n) {
       if (f > c) { o.vitorias++; o.pontos += vitoria } else if (f === c) o.pontos += empate;
     }
   });
-  return Object.values(r).sort((a, b) => b.pontos - a.pontos || b.vitorias - a.vitorias || b.saldo - a.saldo || b.marcados - a.marcados);
+  // Confronto direto: só os jogos entre os times iguais em pontos, vitórias e saldo
+  const times = Object.values(r), base = o => [o.pontos, o.vitorias, o.saldo].join();
+  for (const o of times) {
+    const iguais = times.filter(x => base(x) === base(o)).map(x => x.time);
+    o.direto = [0, 0, 0]; // pontos, saldo e gols
+    if (iguais.length < 2) continue;
+    noite.jogos.slice(0, n).forEach(({a, b, tabela}, i) => {
+      if (tabela === false || !iguais.includes(a) || !iguais.includes(b) || (o.time !== a && o.time !== b)) return;
+      const f = gols.filter(g => g.jogo === i && g.time === o.time).length;
+      const c = gols.filter(g => g.jogo === i && g.time === (o.time === a ? b : a)).length;
+      o.direto[0] += f > c ? vitoria : f === c ? empate : 0; o.direto[1] += f - c; o.direto[2] += f;
+    });
+  }
+  const ordem = o => [o.pontos, o.vitorias, o.saldo, ...o.direto, o.marcados];
+  return times.sort((a, b) => { const x = ordem(a), y = ordem(b), i = x.findIndex((v, i) => v !== y[i]); return i < 0 ? 0 : y[i] - x[i] });
 }

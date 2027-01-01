@@ -85,7 +85,7 @@ O telão calcula o tempo com dois números: `gasto`, os segundos jogados antes d
 O telão refaz as contas a partir dos gols. Se o seu app também mostrar a tabela, use a função `tabela` do exemplo ou esta mesma regra:
 
 - **Pontos:** os de `pontos`; sem esse campo, vitória 3 e empate 1.
-- **Desempate:** vitórias, saldo de gols, gols marcados.
+- **Desempate:** vitórias, saldo de gols, confronto direto (pontos, saldo e gols nos jogos entre os empatados), gols marcados.
 - **Artilharia:** gols; no empate, mais assistências; depois, quem chegou primeiro ao número. Nas assistências, a regra é a mesma, com os gols no desempate.
 - **Gol contra:** vale no placar e na tabela para o time que ganhou o gol. Não conta na artilharia nem nas assistências. Nas estatísticas do ano, siga a mesma regra.
 - **Campeão da noite:** o que o seu app informar em `encerrarNoite`. Sem isso, o líder da tabela depois do último jogo da lista. Se o último jogo tiver `tabela: false`, é quem venceu esse jogo.
@@ -111,7 +111,7 @@ Depois, siga com `irParaJogo(8)`. Lembre de acrescentar a final também à noite
 | Sinal recusado (`permission denied`) | Mostrar o erro ao operador. Ou o usuário não é operador, ou há dado fora do formato |
 | A TV desligou ou recarregou | Nada. O telão volta sozinho ao ponto atual |
 
-Em `sincronizar`, se a bola estiver rolando, envie o `inicio` que você leu do banco (`placar.relogio.inicio`), e não uma hora nova. Salve esse valor junto com o jogo.
+Em `sincronizar`, se a bola estiver rolando, envie os segundos jogados até agora em `gasto` e uma hora nova em `inicio` (`{".sv": "timestamp"}`). Não junte o `gasto` atual com um `inicio` antigo: o telão contaria o mesmo tempo duas vezes. Com a bola parada, envie só o `gasto`.
 
 Use um só aparelho para comandar por vez. Dois operadores ao mesmo tempo podem trocar a tela um do outro.
 

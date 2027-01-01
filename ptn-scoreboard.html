@@ -277,8 +277,15 @@ function tabela(n){
   for(const k in S.noite.times)r[k]={k,p:0,j:0,v:0,e:0,d:0,gp:0,gc:0};
   for(let i=0;i<n&&i<JOGOS.length;i++){const[a,b,vale]=JOGOS[i];if(vale===false)continue;const x=gols(i,a).length,y=gols(i,b).length;
     for(const[k,f,c]of[[a,x,y],[b,y,x]]){const o=r[k];o.j++;o.gp+=f;o.gc+=c;f>c?(o.v++,o.p+=V):f===c?(o.e++,o.p+=E):o.d++}}
-  return Object.values(r).sort((a,b)=>b.p-a.p||b.v-a.v||(b.gp-b.gc)-(a.gp-a.gc)||b.gp-a.gp);
+  // Confronto direto: uma tabela só com os jogos entre os times iguais em pontos, vitórias e saldo
+  const l=Object.values(r),base=o=>[o.p,o.v,o.gp-o.gc].join();
+  for(const o of l){const g=l.filter(x=>base(x)===base(o)).map(x=>x.k);o.cp=o.cs=o.cg=0;if(g.length<2)continue;
+    for(let i=0;i<n&&i<JOGOS.length;i++){const[a,b,vale]=JOGOS[i];if(vale===false||!g.includes(a)||!g.includes(b)||o.k!==a&&o.k!==b)continue;
+      const f=gols(i,o.k).length,c=gols(i,o.k===a?b:a).length;o.cp+=f>c?V:f===c?E:0;o.cs+=f-c;o.cg+=f}}
+  return l.sort((a,b)=>{const x=ordem(a),y=ordem(b),i=x.findIndex((v,i)=>v!==y[i]);return i<0?0:y[i]-x[i]});
 }
+// Critérios da tabela: pontos, vitórias, saldo, confronto direto (pontos, saldo e gols) e gols marcados
+const ordem=o=>[o.p,o.v,o.gp-o.gc,o.cp,o.cs,o.cg,o.gp];
 // Nos últimos 10 segundos (bate) o número troca seco e o relógio pulsa; antes disso, cada número rola
 function digitos(t,bate){const e=$('tempo');
   if(e.children.length!==t.length)e.innerHTML=[...t].map(c=>`<span class="d${c===':'?' s':''}"><i>${c}</i></span>`).join('');
@@ -370,9 +377,12 @@ let festaId=null;
 function recebe(v,primeira){
   const A=S,N=normaliza(v),trocou=!primeira&&(N.fase!==A.fase||N.jogo!==A.jogo||N.noite.id!==A.noite.id);
   const novos=N.gols.filter(g=>g.jogo===N.jogo&&!A.gols.some(x=>x.id===g.id));
+  // O outro app pode encerrar o jogo um instante antes do zero daqui: a buzina toca do mesmo jeito
+  const quaseZero=!tocou&&A.fase==='jogo'&&A.inicio&&DUR-gasto()<=3&&N.fase==='fim'&&N.jogo===A.jogo&&N.noite.id===A.noite.id;
   S=N;usa();
   // No zero, a buzina toca uma vez, mesmo se o outro app parar o relógio no mesmo instante; ao abrir ou trocar de tela, não
   if(gasto()<DUR)tocou=false;else if(primeira||trocou)tocou=true;
+  if(trocou&&quaseZero)buzina();
   if(festaId&&!S.gols.some(g=>g.id===festaId)){festaId=null;some()}
   if(trocou){some();vez=0;varre();setTimeout(pinta,430);roda();return}
   pinta();if(primeira)roda();

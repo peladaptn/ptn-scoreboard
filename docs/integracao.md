@@ -105,7 +105,7 @@ PATCH /placar
 {"tela": {"fase": "fim", "jogo": 7}, "relogio": {"gasto": 360}, "noite/jogos/8": {"a": "ac", "b": "vm", "tabela": false}}
 ```
 
-Ao encerrar o último jogo da lista `jogos`, o telão abre com o campeão da noite, o artilheiro e o líder de assistências, e depois reveza com as outras telas. O campeão é o líder da tabela. Se o último jogo tiver `tabela: false`, é quem venceu esse jogo; se ele empatar, a tela do campeão só aparece com o sinal `campeao`, abaixo.
+Ao encerrar o último jogo da lista `jogos`, o telão abre com o campeão da noite, o artilheiro e o líder de assistências, e depois reveza com as outras telas. O campeão é o líder da tabela; se dois times empatarem em todos os critérios, os dois aparecem como campeões. Se o último jogo tiver `tabela: false`, é quem venceu esse jogo; se ele empatar, a tela do campeão só aparece com o sinal `campeao`, abaixo.
 
 ### Encerrar a noite e informar o campeão
 

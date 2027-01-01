@@ -59,7 +59,11 @@
 - Depois do último jogo, a primeira tela é a do campeão: cor e comemoração do time, taça e jogadores em cima; artilheiro e líder de assistências embaixo. Ela entra no revezamento com a tabela, os gols e as assistências.
 - Depois do último jogo, nenhuma tela tem rodapé, porque não há próximo jogo a anunciar. A linha da contagem desce para a borda.
 - O app de controle pode informar o campeão e encerrar a noite em qualquer jogo, porque só ele sabe de pênaltis, de outro desempate ou de uma noite que acabou antes.
-- Sem essa informação, com final fora da tabela, o campeão é quem venceu a final. Empate na final, ou empate em todos os critérios da tabela, não mostra campeão, porque o telão não sabe quem ganhou.
+- Sem essa informação, com final fora da tabela, o campeão é quem venceu a final. Empate na final não mostra campeão, porque o telão não sabe quem ganhou. Empate em todos os critérios da tabela mostra os dois campeões, lado a lado (regra confirmada pelo Pedro em 01/01/2027).
+
+**Desempate e buzina, depois que o app de controle ficou pronto**
+- O confronto direto entra antes dos gols marcados, para a ordem ser a mesma do app de controle. Com três ou mais times iguais, vale a tabela só dos jogos entre eles.
+- O app encerra o jogo sozinho no zero. Se o sinal chegar até 3 segundos antes do zero do telão, a buzina toca do mesmo jeito.
 
 **Três ou quatro times**
 - A noite pode ter 3 times, quando vão uns 15 jogadores. O telão mostra só os times que chegam no sinal; a espera do sorteio continua com os quatro coletes.
