@@ -69,6 +69,12 @@
 - A noite pode ter 3 times, quando vão uns 15 jogadores. O telão mostra só os times que chegam no sinal; a espera do sorteio continua com os quatro coletes.
 - A campanha mostra os 5 últimos jogos de cada time. Com 3 times, cada um joga mais, e a lista inteira quebrava a linha da tabela.
 
+**Celular em pé**
+- Os jogadores abrem o mesmo link. Com o celular em pé (até 700 px de largura) aparece uma tela própria, com as abas Jogo, Tabela, Gols e Assistências. Deitado, na TV e no monitor, aparece o telão, sem mudança.
+- A aba só muda com o toque. Fora da aba Jogo, uma barra no alto mostra o placar e o tempo, e a comemoração do gol fica só nela.
+- No meio do jogo, a tabela já conta o placar do momento, com um aviso. Gols e assistências mostram todos os jogadores.
+- Celular usado em pé fica sem som, para a buzina sair só do telão.
+
 **Testes**
 - Telão e simulador juntos, em um banco local: noites de 8 e de 16 jogos, pausa, recarga, reenvio e desfazer gol.
 - Regras de acesso: 16 casos, incluindo anônimo, conta fora da lista e dados fora do formato.

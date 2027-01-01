@@ -185,6 +185,56 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
   <div id="varre" aria-hidden="true"><i></i><i></i><i></i></div>
 </main>
 <style>
+/* Celular em pé: tela própria, com abas, para quem acompanha da arquibancada. O telão (tela deitada) não usa nada daqui */
+#cel{display:none}body.cel .tv{display:none}
+body.cel #cel{display:grid;position:fixed;inset:0;height:100dvh;z-index:6;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);background:var(--navy);color:#fff;font:600 16px/1.3 Anybody,sans-serif;font-stretch:78%}
+#cel button{border:0;border-radius:0;min-height:0;padding:0;background:none;color:inherit;font:inherit;font-stretch:inherit;-webkit-tap-highlight-color:transparent}#cel button:focus-visible{outline:3px solid #ffd326;outline-offset:-3px}
+#ctopo{grid-area:1/1}#cmeio{grid-area:2/1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+#cfalha{background:#ff5a1f;color:var(--navy);text-align:center;font-weight:700;padding:5px}
+.crel{position:relative;overflow:hidden;display:grid;place-items:center;align-content:center;background:var(--navy)}
+.crel>*{position:relative}.crel i{position:absolute;inset:0;background:#48494c;transform-origin:left;transition:transform .25s linear}
+.crel b{font:900 1em/.9 "Sofia Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.crel.corre{background:var(--quadra)}.crel.corre i{background:#0a8f55}.crel.fim{background:#ff5a1f;color:var(--navy)}.crel.fim i{background:#ff9166}.crel.zero{background:var(--navy);color:#ff5a1f}
+#crel{height:25dvh;min-height:130px;gap:6px}#crel b{font-size:min(30vw,17dvh)}
+#cbar{display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr);width:100%;height:68px;cursor:pointer}
+#cbar .crel b{font-size:38px}#cbar .ct2{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;text-align:left;font:400 13px/1.1 Bungee,sans-serif}#cbar .ct2:last-child{flex-direction:row-reverse;text-align:right}
+#cbar .n,.clado .n{font:900 42px/.9 "Sofia Sans Extra Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums}
+.clados{flex:1 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
+.clado,.ctime,#clt li{background-image:radial-gradient(circle at center,rgb(13 14 17/.13) 28%,transparent 30%);background-size:8px 8px}
+.clado{padding:16px 12px;text-align:center}.clado h2,.ctime h2{margin:0;font:400 clamp(15px,5vw,22px)/1.1 Bungee,sans-serif;white-space:nowrap}.clado .n{font-size:min(34vw,18dvh);margin:10px 0 14px}
+.cg{display:flex;align-items:flex-start;gap:7px;text-align:left;margin-top:11px;font-size:17px;line-height:1.25}.cg .ic{flex:none;height:20px;margin:0}.cg div{flex:1}.cg b{font-weight:800;overflow-wrap:anywhere}.cg small{display:flex;align-items:center;gap:5px;font-size:15px}.cg small .ic{height:15px}
+.cesc{margin:0;line-height:1.35}.clado .cesc{font-size:17px}
+.cprox{flex:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 8px;min-height:50px;margin-top:4px;padding:8px 12px;background:#fff;color:var(--navy);--linha:var(--navy);font-size:15px}.cprox span{white-space:nowrap}.cprox .ic{margin-right:4px}
+.ctime{flex:1 0 auto;padding:16px;display:grid;align-content:center;gap:6px;font-size:18px}.ctime+.ctime{margin-top:4px}.ctime h2{font-size:24px}
+.ccamp{position:relative;overflow:hidden;flex:1 0 auto;min-height:230px;display:grid;align-content:center;justify-items:center;gap:8px;padding:20px 16px;text-align:center}.ccamp>*:not(.fx){position:relative}.ccamp>.ic{height:84px;margin:0}.ccamp h2{margin:0;font:400 min(9.4vw,40px)/1.05 Bungee,sans-serif}.ccamp p{margin:0;font-size:18px}
+.cespera{flex:1;display:grid;place-content:center;justify-items:center;gap:26px;text-align:center;font:400 28px/1.15 Bungee,sans-serif}.cespera img{height:34dvh}.cespera p{display:flex;gap:10px;margin:0}.cespera p .ic{height:44px;margin:0;animation:pula 2s ease-in-out infinite}
+/* Tabela: a campanha vai para baixo do nome, para caber tudo sem arrastar para o lado */
+.ccab,#clt li{display:grid;grid-template-columns:30px minmax(0,1fr) 38px 30px 38px 32px;align-items:center;text-align:center;padding:0 10px;column-gap:2px}
+.ccab{flex:none;height:42px;background:var(--escudo);font-size:15px}.ccab :nth-child(2){text-align:left}.ccab .ic{height:20px;margin:0}
+#clt,#clr{list-style:none;margin:0;padding:0}#clt li{min-height:88px;margin-bottom:4px;font:600 19px/1 "Sofia Sans",sans-serif;font-variant-numeric:tabular-nums}
+#clt .po{display:grid;justify-items:center;gap:5px;font:900 30px/.9 "Sofia Sans Extra Condensed",Impact,sans-serif}#clt .po .ic{height:20px;margin:0}
+#clt .no{text-align:left;padding-left:4px}#clt h2{margin:0 0 8px;font:400 clamp(15px,4.5vw,20px)/1.1 Bungee,sans-serif;white-space:nowrap}#clt h2 .ic{height:1.2em}#clt .pp{font-size:27px;font-weight:800}
+.cf{display:inline-grid;place-items:center;width:23px;height:23px;margin-right:3px;border-radius:50%;border:2px solid #fff;background:#48494c;color:#fff;font:900 13px/1 "Sofia Sans",sans-serif}.cf.V{background:#0a8f55}.cf.D{background:#ff5a1f}
+.cnota{margin:0;padding:12px 14px;font-size:15px;color:#d5d7de}
+.cbranco{background:#fff;color:var(--navy);--linha:var(--navy)}#clr li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;min-height:60px;padding:0 16px 0 12px;border-bottom:1px solid #c9c9cc;font-size:20px;font-weight:800}
+#clr .po{font:900 28px/.9 "Sofia Sans Extra Condensed",Impact,sans-serif}#clr .no{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#clr .pp{font:900 38px/.9 "Sofia Sans Extra Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums}
+.cvazio{margin:auto;padding:30px;text-align:center;font-size:19px}
+/* Comemoração: na aba Jogo cobre os times; nas outras, só a barra do alto, para não tirar ninguém do que está lendo */
+#cgol{grid-area:1/1;z-index:2;position:relative;overflow:hidden;display:grid;align-content:center;justify-items:center;text-align:center;padding:0 12px;animation:abre .3s cubic-bezier(.2,.9,.3,1)}#cgol>*:not(.fx){position:relative}
+#cgol strong{font:900 24px/1.05 Anybody,"Arial Black",sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cgol .ic{height:24px}#cgol .gb{display:none}
+#cel[data-aba=j] #cgol{grid-area:2/1;gap:14px}#cel[data-aba=j] #cgol strong{font-size:min(13vw,60px);white-space:normal;overflow-wrap:anywhere}#cel[data-aba=j] #cgol span{font-size:20px}#cel[data-aba=j] #cgol .gb{display:block;height:96px;margin:0;animation:rola .8s cubic-bezier(.15,.8,.3,1)}
+#cnav{grid-area:3/1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--escudo);border-top:1px solid #33405f}
+#cel #cnav button{display:grid;justify-items:center;align-content:center;gap:4px;height:62px;font-size:14px;line-height:1;cursor:pointer;box-shadow:none}#cnav .ic{height:24px;margin:0}
+#cel #cnav button[aria-current=page]{background:#fff;color:var(--navy);font-weight:800}
+</style>
+<section id="cel" data-aba="j" aria-label="Placar no celular">
+  <div id="ctopo"><div id="cfalha" role="status" hidden>Sem conexão. Tentando de novo.</div>
+    <div id="crel" class="crel"><i></i><b role="timer"></b><span id="csub"></span></div>
+    <button id="cbar" aria-label="Ver o jogo" hidden><span class="ct2"></span><span class="crel"><i></i><b></b></span><span class="ct2"></span></button></div>
+  <div id="cmeio"></div><div id="cgol" aria-live="polite" hidden></div>
+  <nav id="cnav" aria-label="Telas"></nav>
+</section>
+<style>
 .ctl{max-width:900px;margin:auto;padding:20px 16px 40px}
 .ctl h1{font-size:22px;line-height:1.2;margin:0 0 4px}
 .ctl p{margin:0 0 16px;max-width:65ch}
@@ -251,10 +301,10 @@ const gasto=()=>Math.min(DUR,S.gasto+(S.inicio?Math.max(0,agora()-S.inicio)/1000
 const gols=(j,t)=>S.gols.filter(g=>g.jogo===j&&(!t||g.time===t));
 const forma=(k,n)=>JOGOS.slice(0,n).flatMap(([a,b,vale],i)=>{if(vale===false||k!==a&&k!==b)return[];const f=gols(i,k).length,c=gols(i,k===a?b:a).length;return[f>c?'V':f===c?'E':'D']});
 // Ordem de um ranking ('g' gols, 'a' assistências). Empate: quem tem mais no outro ranking; depois, quem chegou primeiro ao número
-const ranking=c=>{const d=c==='g'?'a':'g',m={},o=(t,n)=>m[t+n]??={t,n,g:0,a:0,ug:0,ua:0};
+const ranking=(c,max=5)=>{const d=c==='g'?'a':'g',m={},o=(t,n)=>m[t+n]??={t,n,g:0,a:0,ug:0,ua:0};
   S.gols.forEach((g,i)=>{if(g.contra)return; // gol contra vale no placar, mas não conta para ninguém
     const x=o(g.time,g.autor);x.g++;x.ug=i;if(g.passe){const y=o(g.time,g.passe);y.a++;y.ua=i}});
-  return Object.values(m).filter(x=>x[c]).sort((a,b)=>b[c]-a[c]||b[d]-a[d]||a['u'+c]-b['u'+c]).slice(0,5)};
+  return Object.values(m).filter(x=>x[c]).sort((a,b)=>b[c]-a[c]||b[d]-a[d]||a['u'+c]-b['u'+c]).slice(0,max)};
 const SETA={1:['sobe','Subiu'],'-1':['desce','Desceu'],0:['igual','Manteve']};
 // Cada time comemora do seu jeito
 const onda=(y,c,o)=>`<path class="${c}" fill="#fff" opacity="${o}" d="M-40 ${y}${'q10 -7 20 0t20 0'.repeat(7)}V50H-40Z"/>`;
@@ -331,7 +381,7 @@ function digitos(t,bate){const e=$('tempo');
 const fuso=o=>new Intl.DateTimeFormat('pt-BR',{...o,timeZone:'America/Sao_Paulo'}),FD=fuso({weekday:'long',day:'numeric',month:'long'}),FH=fuso({hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function hora(){const d=FD.format(agora()),h=FH.format(agora());if($('hora').textContent!==h){$('hora').textContent=h;$('dia').textContent=d[0].toUpperCase()+d.slice(1)}}
 function relogio(){
-  hora();
+  hora();relogioCel();
   const r=Math.ceil(DUR-gasto());digitos(mmss(r),r<=10);$('fill').style.transform=`scaleX(${(DUR-gasto())/DUR})`;
   const cl=$('rel').classList;cl.toggle('corre',!!S.inicio&&r>30);cl.toggle('fim',r<=30&&r>0);cl.toggle('zero',r===0);
   const e=r===0?['apito','Tempo esgotado']:S.inicio?['toca','Bola rolando']:S.gasto?['para','Parado']:['apito','Vai começar'];
@@ -368,12 +418,49 @@ function pinta(){
   $('b-ini').textContent=S.inicio?'Pausar':'Iniciar';$('b-ini').disabled=$('b-dez').disabled=S.fase!=='jogo';
   $('b-desf').disabled=S.fase!=='jogo'||!gols(S.jogo).length;
   $('b-enc').textContent=abre?JOGOS.length?'Começar o jogo 1':'Fazer o sorteio':fim?'Ir para o próximo jogo':'Encerrar jogo';$('b-enc').disabled=fim&&ultimo;
-  relogio();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+  if(cel)pintaCel();relogio();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
 }
-function festa(g){const e=$('gol'),t=T[g.time];e.style.backgroundColor=t.c;e.style.color=t.t;
+// Celular em pé: a pessoa escolhe a aba e ela não muda sozinha. Com o celular deitado, aparece o telão de sempre
+const emPe=matchMedia('(orientation:portrait) and (max-width:700px)'),ABAS={j:['apito','Jogo'],t:['taca','Tabela'],g:['bola','Gols'],a:['passe','Assistências']};
+let aba='j',cel=false,mudo=false,tcg;
+const poe=(e,h)=>{if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}};
+function giro(){cel=emPe.matches&&document.body.classList.contains('cheia');if(cel)mudo=true;document.body.classList.toggle('cel',cel);if(cel)pintaCel()}
+function pintaCel(){
+  const J=JOGOS[S.jogo],camp=campeoes(),comJogo=J&&S.fase!=='abre',comeca=!S.gasto&&!S.inicio&&!gols(S.jogo).length,M=$('cmeio');
+  if(!J)aba='j';
+  $('cel').dataset.aba=aba;$('cnav').hidden=!J;$('crel').hidden=!comJogo||aba!=='j'||camp.length>0;$('cbar').hidden=!comJogo||aba==='j';
+  poe($('cnav'),Object.entries(ABAS).map(([k,[i,n]])=>`<button data-a="${k}"${k===aba?' aria-current="page"':''}>${ic(i)}${k==='j'&&!comJogo?'Times':n}</button>`).join(''));
+  const cor=k=>`background-color:${T[k].c};color:${T[k].t}`,nomes=k=>T[k].j.map(esc).join(', ');
+  if(comJogo)[0,1].forEach(i=>{const e=$('cbar').querySelectorAll('.ct2')[i];e.style.cssText=cor(J[i]);poe(e,`<span>${T[J[i]].n}</span><span class="n">${gols(S.jogo,J[i]).length}</span>`)});
+  M.classList.toggle('cbranco',aba==='g'||aba==='a');
+  let h='';
+  if(!J)h=`<div class="cespera"><img src="escudo.svg" alt="Escudo da Patronato"><p>${Object.keys(T).map((k,i)=>ic('colete','',`color:${T[k].c};animation-delay:${i*.25}s`)).join('')}</p>Aguardando<br>sorteio</div>`;
+  else if(aba==='j'&&!comJogo)h=Object.keys(S.noite.times).map(k=>`<div class="ctime" style="${cor(k)}"><h2>${T[k].n}</h2><p class="cesc">${nomes(k)}</p></div>`).join('');
+  else if(aba==='j'){
+    h=camp.map(k=>`<div class="ccamp" style="${cor(k)}"><svg class="fx" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FX[k]()}</svg>${ic('taca')}<p>Campeão da noite</p><h2>${T[k].n}</h2><p>${nomes(k)}</p></div>`).join('')
+     +`<div class="clados">${J.slice(0,2).map(k=>{const g=gols(S.jogo,k);return`<div class="clado" style="${cor(k)}"><h2>${T[k].n}</h2><div class="n">${g.length}</div>${comeca&&S.fase==='jogo'?`<p class="cesc">${nomes(k)}</p>`:''}${g.reverse().map(x=>`<div class="cg">${ic('bola','Gol')}<div><b>${esc(x.autor||'Gol contra')}</b>${x.contra&&x.autor?' (contra)':''} ${Math.floor(x.seg/60)+1}'${x.passe?`<small>${ic('passe','Passe')}${esc(x.passe)}</small>`:''}</div></div>`).join('')}</div>`}).join('')}</div>`
+     +(camp.length?'':`<div class="cprox">${JOGOS[S.jogo+1]?`<span>${ic('prox-i','Próximo jogo')}</span>`+JOGOS[S.jogo+1].slice(0,2).map(k=>`<span>${nt(k)}</span>`).join('x'):'Último jogo da noite'}</div>`)}
+  else if(aba==='t'){
+    // No meio do jogo, a tabela já conta o placar de agora; a seta compara com a tabela de antes deste jogo
+    const n=S.fase==='abre'||S.fase==='jogo'&&comeca?S.jogo:S.jogo+1,antes=tabela(n-1).map(o=>o.k);
+    h=`<div class="ccab"><span></span><span>Time</span><span>P</span><span>J</span><span>SG</span><span>${ic('bola','Gols marcados')}</span></div><ul id="clt">${tabela(n).map((o,i)=>`<li style="${cor(o.k)}"><span class="po">${i+1}${n>1?ic(...SETA[Math.sign(antes.indexOf(o.k)-i)]):''}</span><div class="no"><h2>${camp.includes(o.k)?ic('taca','Campeão'):''}${T[o.k].n}</h2>${forma(o.k,n).slice(-5).map(f=>`<span class="cf ${f}">${f}</span>`).join('')}</div><span class="pp">${o.p}</span><span>${o.j}</span><span>${o.gp-o.gc>0?'+':''}${o.gp-o.gc}</span><span>${o.gp}</span></li>`).join('')}</ul>`
+     +(S.fase==='jogo'&&!comeca&&J[2]!==false?'<p class="cnota">Já conta o placar deste jogo. Pode mudar até o apito final.</p>':'')}
+  else{const l=ranking(aba,99);h=l.length?`<ul id="clr">${l.map((o,i)=>`<li><span class="po">${i+1}</span><span class="no">${ic('colete',T[o.t].n,`color:${T[o.t].c}`)}${esc(o.n)}</span><span class="pp">${o[aba]}</span></li>`).join('')}</ul>`:`<p class="cvazio">${aba==='g'?'Ainda não saiu gol hoje.':'Ainda não houve assistência hoje.'}</p>`}
+  poe(M,h);relogioCel()}
+function relogioCel(){if(!cel||!JOGOS.length)return;const r=Math.ceil(DUR-gasto()),f=S.fase==='fim';
+  for(const e of document.querySelectorAll('#cel .crel')){const b=e.querySelector('b'),x=f?'Fim':mmss(r);if(b.textContent!==x)b.textContent=x;
+    e.querySelector('i').style.transform=`scaleX(${f?0:(DUR-gasto())/DUR})`;e.classList.toggle('corre',!f&&!!S.inicio&&r>30);e.classList.toggle('fim',!f&&r<=30&&r>0);e.classList.toggle('zero',!f&&r===0)}
+  const q=`Jogo ${S.jogo+1} de ${JOGOS.length}`+(f?'':', '+(r===0?'tempo esgotado':S.inicio?'bola rolando':S.gasto?'parado':'vai começar'));if($('csub').textContent!==q)$('csub').textContent=q}
+function festaCel(g){const e=$('cgol'),t=T[g.time];clearTimeout(tcg);e.hidden=true;if(!cel)return;e.style.cssText=`background-color:${t.c};color:${t.t}`;
+  e.innerHTML=`<svg class="fx" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FX[g.time]()}</svg>${ic('bola-g').replace('"ic"','"ic gb"')}<strong>${g.contra?'Gol contra':esc(g.autor)}</strong><span>${g.contra?'A favor do '+t.n.toLowerCase():g.passe?ic('passe')+'Passe de '+esc(g.passe):'Gol do '+t.n.toLowerCase()}</span>`;
+  void e.offsetWidth;e.hidden=false;tcg=setTimeout(()=>e.hidden=true,4000)}
+function vaiPara(a){aba=a;pintaCel();$('cmeio').scrollTop=0}
+$('cnav').onclick=e=>{const b=e.target.closest('button');if(b){vaiPara(b.dataset.a);$('cnav').querySelector('[aria-current]').focus({preventScroll:true})}};
+$('cbar').onclick=()=>vaiPara('j');
+function festa(g){festaCel(g);const e=$('gol'),t=T[g.time];e.style.backgroundColor=t.c;e.style.color=t.t;
   const n=[...g.contra?'Gol contra':corta(g.autor,18)];e.innerHTML=`<svg class="fx" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FX[g.time]()}</svg><div class="quem">${ic('bola-g')}<strong style="font-size:calc(${Math.min(22,122/(n.length*.72)).toFixed(1)}*var(--u))">${n.map((c,i)=>`<i style="animation-delay:${i*35}ms">${esc(c)}</i>`).join('')}</strong></div><span>${g.contra?(g.autor?`De ${esc(g.autor)}, a`:'A')+' favor do '+t.n.toLowerCase():g.passe?ic('passe')+'Passe de '+esc(g.passe):'Gol do '+t.n.toLowerCase()}</span>`;
   e.hidden=false;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(tg);tg=setTimeout(()=>e.hidden=true,4000)}
-const some=()=>{clearTimeout(tg);$('gol').hidden=true};
+const some=()=>{clearTimeout(tg);clearTimeout(tcg);$('gol').hidden=$('cgol').hidden=true};
 function marca(i){const k=JOGOS[S.jogo][i],js=T[k].j,a=js[Math.random()*js.length|0],o=js.filter(x=>x!==a),p=Math.random()<.7?o[Math.random()*o.length|0]:null;
   const g={jogo:S.jogo,time:k,autor:a,passe:p,seg:Math.min(DUR-1,Math.floor(gasto()))};S.gols.push(g);pinta();festa(g)}
 const para=()=>{S.gasto=gasto();S.inicio=null};
@@ -394,8 +481,9 @@ const okNoTelao=e=>e.key==='Enter'&&e.target===document.body;let okPreso=false;
 addEventListener('keydown',e=>{if(okNoTelao(e)&&!e.repeat&&temOutra()){okPreso=true;segura()}});
 addEventListener('keyup',e=>{if(!okNoTelao(e)||!okPreso)return;okPreso=false;solta();if(!longo&&temOutra())avanca();longo=false});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!CFG)sai()});
-const destrava=()=>{try{som??=new(window.AudioContext||window.webkitAudioContext)();som.resume()}catch{}};addEventListener('pointerdown',destrava);addEventListener('keydown',destrava);
-setInterval(relogio,200);pinta();roda();
+// Depois de usado em pé, o aparelho é de quem assiste: fica mudo, para a buzina sair só do telão
+const destrava=()=>{if(mudo){som?.suspend();return}try{som??=new(window.AudioContext||window.webkitAudioContext)();som.resume()}catch{}};addEventListener('pointerdown',destrava);addEventListener('keydown',destrava);
+setInterval(relogio,200);pinta();roda();emPe.addEventListener('change',giro);new MutationObserver(giro).observe(document.body,{attributes:true,attributeFilter:['class']});giro();
 // #tv abre direto em tela cheia e roda uma noite de demonstração sozinha
 let td=[];
 function demo(){td.forEach(clearTimeout);td=[];const c=i=>$(i).click();let t=0;const d=(s,f)=>{t+=s;td.push(setTimeout(f,t*1000))};
@@ -421,11 +509,11 @@ function recebe(v,primeira){
   if(!primeira&&S.fase==='jogo'&&novos.length){const g=novos.at(-1);festaId=g.id;festa(g)}
 }
 async function vivo(){
-  document.body.classList.add('cheia');$('ctl').hidden=true;
+  document.body.classList.add('cheia');$('ctl').hidden=true;giro();
   // O navegador só libera som depois de um toque ou tecla; o lembrete não aparece durante o jogo
-  let erro='';const mostraAviso=()=>{const t=erro||(S.fase!=='jogo'&&som?.state!=='running'?'Aperte OK ou toque para ligar o som':'');$('aviso').textContent=t;$('aviso').hidden=!t};
+  let erro='';const mostraAviso=()=>{const t=erro||(!mudo&&S.fase!=='jogo'&&som?.state!=='running'?'Aperte OK ou toque para ligar o som':'');$('aviso').textContent=t;$('aviso').hidden=!t;$('cfalha').hidden=!erro};
   const aviso=t=>{erro=t||'';mostraAviso()};destrava();setInterval(mostraAviso,500);
-  const acorda=()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})};acorda();document.addEventListener('visibilitychange',acorda);
+  const acorda=()=>{if(!document.hidden&&!cel)navigator.wakeLock?.request('screen').catch(()=>{})};acorda();document.addEventListener('visibilitychange',acorda);
   try{
     const U='https://www.gstatic.com/firebasejs/13.5.1/';
     const[{initializeApp},{getDatabase,ref,onValue}]=await Promise.all([import(U+'firebase-app.js'),import(U+'firebase-database.js')]);

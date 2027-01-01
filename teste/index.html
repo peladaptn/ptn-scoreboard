@@ -18,18 +18,20 @@ button{font:700 15px/1.2 Anybody,system-ui,sans-serif;min-height:44px;padding:6p
 iframe{display:block;width:100%;border:0}
 #telao{aspect-ratio:16/9;max-height:62vh;background:#0d0e11}
 #sim{height:100%;border-top:4px solid #0d0e11}
-@media(min-width:1000px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 460px}header{grid-column:1/-1}#telao{max-height:none;align-self:center}#sim{border:0;border-left:4px solid #0d0e11}}
+#cel{height:100%}@media(max-width:999px){.ver #telao,.ver #sim,.ver #cheia{display:none}.ver #cel{grid-row:2/4}}
+@media(min-width:1000px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 460px}header{grid-column:1/-1}#telao{max-height:none;align-self:center}#sim{border:0;border-left:4px solid #0d0e11}.ver{grid-template-columns:minmax(0,1fr) 390px 400px}#cel{max-height:844px;align-self:center}}
 </style>
 </head>
 <body>
-<header><h1>Teste do telão</h1><button id="cheia">Tela cheia</button><details id="versao"><summary id="resumo"></summary><ul id="mudou"></ul></details></header>
+<header><h1>Teste do telão</h1><span><button id="ver" aria-pressed="false">Ver no celular</button> <button id="cheia">Tela cheia</button></span><details id="versao"><summary id="resumo"></summary><ul id="mudou"></ul></details></header>
 <iframe id="telao" src="telao/index.html" title="Telão" allow="fullscreen; autoplay"></iframe>
+<iframe id="cel" src="telao/index.html" title="Celular em pé" hidden></iframe>
 <iframe id="sim" src="sim/index.html" title="Simulador"></iframe>
 <script src="versao.js"></script>
 <script>
 {
 // Banco de mentira: faz o papel do Firebase para as duas páginas. Nada sai daqui.
-const $=i=>document.getElementById(i),KEY='ptn-teste-1',Q=['telao','sim'].map($);
+const $=i=>document.getElementById(i),KEY='ptn-teste-1',Q=['telao','cel','sim'].map($);
 let P=null;try{P=JSON.parse(localStorage.getItem(KEY))}catch{}
 const hora=x=>x&&typeof x==='object'?x['.sv']==='timestamp'?Date.now():Array.isArray(x)?x.map(hora):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,hora(v)])):x;
 // Como no Firebase, null apaga e um objeto vazio deixa de existir
@@ -42,6 +44,8 @@ addEventListener('message',({data:d,source})=>{if(!d?.ptn||!Q.some(q=>q.contentW
   try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}
   for(const q of Q)manda(q.contentWindow)});
 $('cheia').onclick=()=>$('telao').requestFullscreen?.().catch(()=>{});$('cheia').hidden=!$('telao').requestFullscreen;
+// No computador, o celular aparece embaixo do telão; no celular, ocupa a página inteira
+$('ver').onclick=()=>{const v=document.body.classList.toggle('ver');$('cel').hidden=!v;$('ver').setAttribute('aria-pressed',v);$('ver').textContent=v?'Voltar ao telão':'Ver no celular'};
 const m=window.PTN_MUDOU||[];$('resumo').textContent=m.length?`Em teste, ainda não está no ar (${m.length})`:'Igual ao que está no ar';
 $('mudou').append(...(m.length?m:['Nenhuma mudança pendente.']).map(t=>Object.assign(document.createElement('li'),{textContent:t})));
 }
