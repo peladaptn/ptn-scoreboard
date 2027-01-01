@@ -12,9 +12,23 @@
 [hidden]{display:none!important}
 body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:500 16px/1.5 Anybody,system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* No ar: os botões de teste nunca aparecem, e a tela só é mostrada com o placar já recebido */
+html.vivo{background:#0d0e11}body.cheia .ctl{display:none}body.carrega .tv,body.carrega #cel{visibility:hidden}
+/* Esqueleto da abertura, no formato do jogo. Só aparece se o placar demorar mais de 0,3 s, para não piscar em internet rápida */
+#esq{display:none}body.carrega #esq{display:grid;position:fixed;inset:0;z-index:7;height:100dvh;grid-template:minmax(0,48fr) minmax(0,39fr) minmax(0,11fr)/1fr 1fr;gap:1vh;background:#0d0e11;animation:esq .3s .3s backwards}
+#esq div{display:grid;place-items:center;align-content:center;gap:2vh;background:#1b1d22}#esq .l{grid-column:1/-1}#esq .nav{display:none}
+#esq i{display:block;border-radius:1.2vh;background:#3a3d45;animation:pulsa .9s ease-in-out infinite alternate}@keyframes esq{from{opacity:0}}@keyframes pulsa{to{opacity:.4}}
+#esq .r{width:58vh;height:28vh}#esq .n{width:30vh;height:5vh}#esq .p{width:14vh;height:18vh}#esq .f{width:46vh;height:4vh}
+@media(orientation:portrait) and (max-width:700px){body.carrega #esq{grid-template:max(25dvh,130px) minmax(0,1fr) 50px 62px/1fr 1fr;gap:4px}#esq .r{width:62vw;height:13dvh}#esq .n{width:32vw;height:20px}#esq .p{width:18vw;height:14dvh}#esq .f{width:60vw;height:18px}#esq .nav{display:flex;justify-content:space-around;align-items:center}#esq .nav i{width:15vw;height:30px}}
 </style>
+<script src="config.js"></script>
 </head>
 <body>
+<script>
+// Antes de desenhar qualquer coisa: com Firebase e sem ?demo, a página já nasce em tela cheia
+if(window.PTN_FIREBASE&&!new URLSearchParams(location.search).has('demo')){document.documentElement.classList.add('vivo');document.body.classList.add('cheia','carrega')}
+</script>
+<div id="esq" role="status" aria-label="Carregando o placar"><div class="l"><i class="r"></i></div><div><i class="n"></i><i class="p"></i></div><div><i class="n"></i><i class="p"></i></div><div class="l"><i class="f"></i></div><div class="l nav"><i></i><i></i><i></i><i></i></div></div>
 <style>
 .tv{container-type:size;width:100%;max-height:78vh;aspect-ratio:16/9;margin:auto;background:var(--navy);color:#fff;overflow:hidden;position:relative}
 body.cheia{overflow:hidden;background:var(--navy)}
@@ -257,7 +271,6 @@ button:disabled{opacity:.35;cursor:default}
     <button id="b-enc">Encerrar jogo</button><button id="b-tro">Ver gols</button><button id="b-buz">Testar buzina</button><button id="b-zero">Recomeçar a noite</button>
   </div>
 </section>
-<script src="config.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -494,6 +507,7 @@ function modo(){if(location.hash==='#tv'){document.body.classList.add('cheia');$
 if(CFG)vivo();else{addEventListener('hashchange',modo);modo()}
 // Ao vivo: só lê /placar e reage ao que mudou
 let festaId=null;
+function revela(){document.body.classList.remove('carrega')}
 function recebe(v,primeira){
   const A=S,N=normaliza(v),trocou=!primeira&&(N.fase!==A.fase||N.jogo!==A.jogo||N.campeao!==(A.campeao||null)||N.noite.id!==A.noite.id);
   const novos=N.gols.filter(g=>g.jogo===N.jogo&&!A.gols.some(x=>x.id===g.id));
@@ -505,11 +519,13 @@ function recebe(v,primeira){
   if(trocou&&quaseZero)buzina();
   if(festaId&&!S.gols.some(g=>g.id===festaId)){festaId=null;some()}
   if(trocou){some();vez=0;varre();setTimeout(pinta,430);roda();return}
-  pinta();if(primeira)roda();
+  pinta();if(primeira){roda();revela()}
   if(!primeira&&S.fase==='jogo'&&novos.length){const g=novos.at(-1);festaId=g.id;festa(g)}
 }
 async function vivo(){
   document.body.classList.add('cheia');$('ctl').hidden=true;giro();
+  // Sem resposta do banco em 4 segundos, mostra o último placar guardado e o aviso de conexão
+  setTimeout(revela,4000);
   // O navegador só libera som depois de um toque ou tecla; o lembrete não aparece durante o jogo
   let erro='';const mostraAviso=()=>{const t=erro||(!mudo&&S.fase!=='jogo'&&som?.state!=='running'?'Aperte OK ou toque para ligar o som':'');$('aviso').textContent=t;$('aviso').hidden=!t;$('cfalha').hidden=!erro};
   const aviso=t=>{erro=t||'';mostraAviso()};destrava();setInterval(mostraAviso,500);

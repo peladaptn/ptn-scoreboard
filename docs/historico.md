@@ -75,6 +75,11 @@
 - No meio do jogo, a tabela já conta o placar do momento, com um aviso. Gols e assistências mostram todos os jogadores.
 - Celular usado em pé fica sem som, para a buzina sair só do telão.
 
+**Abertura da página**
+- Ao abrir o site, os botões de teste e "Aguardando sorteio" apareciam por um instante antes do placar. Agora a página já nasce em tela cheia, e os botões só existem com `?demo`.
+- Enquanto o placar não chega, aparece um esqueleto no formato do jogo, só se a espera passar de 0,3 segundo. Sem resposta em 4 segundos, entra o último placar guardado no aparelho.
+- A troca de telas e as abas não têm carregamento, porque os dados já estão no aparelho.
+
 **Testes**
 - Telão e simulador juntos, em um banco local: noites de 8 e de 16 jogos, pausa, recarga, reenvio e desfazer gol.
 - Regras de acesso: 16 casos, incluindo anônimo, conta fora da lista e dados fora do formato.
