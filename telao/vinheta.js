@@ -90,14 +90,12 @@ function cena(W,H,t,alvo){
       for(const k of CACOS){const p=c/k.f/1.5;if(p>=1)continue;const d=40+k.v*(1-Math.exp(-c*3.2)),m=k.r*(1-p*p),x=d*Math.cos(k.a),y=d*Math.sin(k.a)+160*c*c,a=k.a+k.g*c,s=Math.sin(a)*m,o=Math.cos(a)*m;
         forma([x-o+s*.5,y-s-o*.5,x+1.2*o+s*.2,y+1.2*s-o*.2,x-.3*o-.8*s,y-.3*s+.8*o],k.c)}
     }
-    // O azul do escudo fecha tudo, puxando um anel de cada cor. Só aparece a parte que o anel seguinte não cobre
-    if(t>FECHA){const F=[COR[3],COR[1],COR[2],COR[0],AZUL],r=F.map((_,i)=>{const p=parte(t,FECHA+i*.045,.44);return R*1.02*(.25+.75*vaivem(.5+p/2))*Math.min(1,p*6)});
+    // A cor da tela dos times fecha tudo, puxando um anel de cada cor. Só aparece a parte que o anel seguinte não cobre
+    if(t>FECHA){const F=[COR[3],COR[1],COR[2],COR[0],PRETO],r=F.map((_,i)=>{const p=parte(t,FECHA+i*.045,.44);return R*1.02*(.25+.75*vaivem(.5+p/2))*Math.min(1,p*6)});
       F.forEach((k,i)=>{const d=Math.max(0,...r.slice(i+1));if(r[i]>d)coroa(Math.max(0,d-2),r[i],k,1,k,1)})}
   }
-  const fundo=1-suave(lim((saida-.35)/.6)),luz=suave(parte(t,FECHA+.45,.7));
-  // Fundo final: o azul acende atrás do escudo
-  if(fechou||luz){alfa=fundo;const m=(a,b,k)=>a.map((x,i)=>x*(1-k)+b[i]*k),d=m(AZUL,[30/255,58/255,135/255],.85*luz),e=m(AZUL,[10/255,13/255,24/255],.9*luz);usa(1,1,W/2,H/2);
-    if(fechou)coroa(0,Math.hypot(W,H)/2*1.01,d,1,e,1);else coroa(0,Math.hypot(W,H)/2*1.01,[30/255,58/255,135/255],.85*luz,[10/255,13/255,24/255],.9*luz);alfa=1}
+  // Fundo final: a cor da tela dos times, lisa, para não haver troca de cor na saída
+  const fundo=1-suave(lim((saida-.35)/.6));if(fechou)tudo(PRETO,fundo);
   // As cores voltam como traços finos, duas de cada lado
   if(t>GOLPE-.25){centro();const b=hw*.92,h=hh+20;[[0,-b-23],[1,-b+22],[2,b-52],[3,b-7]].forEach(([i,x],m)=>{const p=freia(parte(t,GOLPE-.22+m*.06,.75));m<2?barra(x,30,-h,-h+2*h*p,COR[i],fundo):barra(x,30,h-2*h*p,h,COR[i],fundo)})}
   // Escudo: sai do clarão em branco, grande, e assenta

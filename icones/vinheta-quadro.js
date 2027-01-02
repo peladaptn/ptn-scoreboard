@@ -82,11 +82,10 @@ function quadro(g,W,H,t,alvo){
       for(const[a,l,r0]of[[0,46,1.25],[.07,18,1.05],[.38,26,1.2]]){const p=parte(c,a,.55);if(p>0&&p<1){g.strokeStyle=`rgba(255,255,255,${.9*(1-p)})`;g.lineWidth=l*(1-p)+1;g.beginPath();g.arc(0,0,40+R*r0*freia(p),0,6.2832);g.stroke()}}
       for(const k of CACOS){const p=c/k.f/1.5;if(p>=1)continue;const d=40+k.v*(1-Math.exp(-c*3.2))/1.6*1.6,m=k.r*(1-p*p);g.save();g.translate(d*Math.cos(k.a),d*Math.sin(k.a)+160*c*c);g.rotate(k.a+k.g*c);g.fillStyle=k.c;g.beginPath();g.moveTo(-m,-m*.5);g.lineTo(m*1.2,-m*.2);g.lineTo(-m*.3,m*.8);g.fill();g.restore()}
     }
-    // O azul do escudo fecha tudo, puxando um anel de cada cor
-    if(t>FECHA)[COR[3],COR[1],COR[2],COR[0],'#08122a'].forEach((k,i)=>{const p=parte(t,FECHA+i*.045,.44);if(p){g.fillStyle=k;g.beginPath();g.arc(0,0,R*1.02*(.25+.75*vaivem(.5+p/2)*1)*Math.min(1,p*6),0,6.2832);g.fill()}});
-  }else{g.globalAlpha=1-suave(lim((saida-.35)/.6));g.fillStyle='#08122a';g.fillRect(0,0,W,H)}
-  const fundo=1-suave(lim((saida-.35)/.6)),luz=suave(parte(t,FECHA+.45,.7));
-  if(luz){g.setTransform(1,0,0,1,0,0);g.globalAlpha=fundo;const f=g.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)/2);f.addColorStop(0,`rgba(30,58,135,${.85*luz})`);f.addColorStop(1,`rgba(10,13,24,${.9*luz})`);g.fillStyle=f;g.fillRect(0,0,W,H)}
+    // A cor da tela dos times fecha tudo, puxando um anel de cada cor
+    if(t>FECHA)[COR[3],COR[1],COR[2],COR[0],'#0d0e11'].forEach((k,i)=>{const p=parte(t,FECHA+i*.045,.44);if(p){g.fillStyle=k;g.beginPath();g.arc(0,0,R*1.02*(.25+.75*vaivem(.5+p/2)*1)*Math.min(1,p*6),0,6.2832);g.fill()}});
+  }else{g.globalAlpha=1-suave(lim((saida-.35)/.6));g.fillStyle='#0d0e11';g.fillRect(0,0,W,H)}
+  const fundo=1-suave(lim((saida-.35)/.6));
   // As cores voltam como traços finos, duas de cada lado
   if(t>GOLPE-.25){centro();g.globalAlpha=fundo;const b=hw*.92;[[0,-b-23],[1,-b+22],[2,b-52],[3,b-7]].forEach(([i,x],n)=>{const p=freia(parte(t,GOLPE-.22+n*.06,.75)),h=hh+20;n<2?barra(g,x,30,-h,-h+2*h*p,COR[i]):barra(g,x,30,h-2*h*p,h,COR[i])});g.globalAlpha=1}
   g.globalAlpha=1;
