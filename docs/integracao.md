@@ -79,7 +79,7 @@ PUT /placar
 
 | `fase` | O que o telão mostra |
 |---|---|
-| `abre` | escudo, os times da noite e, no rodapé, o primeiro jogo; sem noite preparada, "Aguardando sorteio" |
+| `abre` | escudo, os times da noite e, no rodapé, o primeiro jogo; sem noite preparada, "Aguardando sorteio". Na passagem da espera para os times toca a vinheta, de uns 6 segundos |
 | `jogo` | relógio e placar do jogo indicado |
 | `fim` | tabela, gols e assistências, trocando a cada 10 segundos ou com um clique no telão; sem gols ou sem passes, a tela correspondente é pulada |
 

@@ -19,7 +19,8 @@ def troca(texto, pares):
 for d in ("telao", "sim"):
     (sai / d).mkdir(parents=True, exist_ok=True)
 shutil.copy(aqui / "index.html", sai)
-shutil.copy(telao / "escudo.svg", sai / "telao")
+for a in ("escudo.svg", "vinheta.js"):
+    shutil.copy(telao / a, sai / "telao")
 (sai / "versao.js").write_text("window.PTN_MUDOU=" + json.dumps(sys.argv[3:], ensure_ascii=False) + ";\n")
 for d in ("telao", "sim"):
     shutil.copy(aqui / "firebase-local.js", sai / d)

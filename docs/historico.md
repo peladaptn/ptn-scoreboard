@@ -89,6 +89,12 @@
 - `sairam`, em cada time, diz quem já saiu: fora da escalação, dentro do ranking e do campeão. Goleiro de rodízio aparece sem colete.
 - Times iguais em tudo ficam na mesma ordem nos dois. Na tabela, V (vitórias) no lugar de J (jogos), porque vitória é o primeiro desempate.
 
+**Vinheta do sorteio (02/01/2027)**
+- Quando o sorteio chega, as cores dos quatro times entram por cima de "Aguardando sorteio", se chocam, e o escudo sai do clarão e vai para o lugar dele enquanto os times entram. São 5,9 segundos, com som.
+- Só nessa passagem. Refazer o sorteio, recarregar e as outras trocas continuam como antes, e um sinal novo no meio corta a vinheta. Não toca no celular em pé nem com movimento reduzido.
+- "Aguardando sorteio" ficou sem o escudo, com os coletes e o texto maiores, no centro.
+- Testadas e não escolhidas: câmera saindo das listras, janelas das torres acendendo, bola, troféu e versões em 3D.
+
 **Testes**
 - Telão e simulador juntos, em um banco local: noites de 8 e de 16 jogos, pausa, recarga, reenvio e desfazer gol.
 - Regras de acesso: 16 casos, incluindo anônimo, conta fora da lista e dados fora do formato.
