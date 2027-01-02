@@ -92,7 +92,9 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .marca img{height:calc(76*var(--u));animation:chega .7s cubic-bezier(.2,1.3,.4,1)}@keyframes chega{from{transform:scale(.4);opacity:0}}
 /* Rodapé com dia e hora, só enquanto o sorteio não chega */
 #rodape{grid-column:1/-1;white-space:nowrap;font-variant-numeric:tabular-nums}#rodape b{font-size:1.25em;font-weight:900}
-#abre:has(#rodape:not([hidden])){grid-template-rows:minmax(0,1fr) auto}#abre:has(#rodape:not([hidden])) .marca img{height:calc(72*var(--u))}
+/* Com o sorteio feito, o rodapé diz qual é o primeiro jogo */
+#rodape1{grid-column:1/-1}
+#abre:has(>.faixa:not([hidden])){grid-template-rows:minmax(0,1fr) auto}#abre:has(>.faixa:not([hidden])) .marca img{height:calc(72*var(--u))}
 #times{display:grid;grid-auto-rows:minmax(0,1fr);gap:calc(1*var(--u))}
 #times div{display:grid;align-content:center;padding:0 calc(5*var(--u));background-image:radial-gradient(circle at center,rgb(13 14 17/.13) 28%,transparent 30%);background-size:calc(1.7*var(--u)) calc(1.7*var(--u));animation:linha2 .5s cubic-bezier(.2,.9,.3,1) backwards}
 @keyframes linha2{from{transform:translateX(100%)}}
@@ -152,6 +154,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
     <div class="marca"><img data-e alt="Escudo da Patronato"></div>
     <div id="times"></div>
     <div class="faixa prox" id="rodape" hidden><span id="dia"></span><b id="hora"></b></div>
+    <div class="faixa prox" id="rodape1" hidden><span id="prox1"></span></div>
   </section>
   <section class="tela" id="tabela" aria-label="Tabela" hidden>
     <table><thead><tr><th colspan="3">Time<th>P<th>J<th>SG<th><svg class="ic" viewBox="0 0 48 48" role="img" aria-label="Gols marcados" style="margin:0;height:1.4em"><use href="#bola"/></svg><th>Campanha</tr></thead><tbody id="linhas"></tbody></table>
@@ -327,7 +330,8 @@ function pinta(){
     l.innerHTML=`<div><div class="nome">${T[k].n}</div><div class="gols">${comeca?`<div class="esc">${T[k].j.map(n=>esc(corta(n,16))).join(', ')}</div>`:''}${v.map(x=>`<div class="g">${ic('bola','Gol')}<b class="nm">${esc(x.autor)}</b><b class="mi">${Math.floor(x.seg/60)+1}'</b>${x.passe?`${ic('passe','Passe')}<span class="nm ps">${esc(x.passe)}</span>`:''}</div>`).join('')}${g.length>3?`<div class="g"><b class="mais">+${g.length-2} gols</b></div>`:''}</div></div><div class="num${g.length>9?' dd':''}">${g.length}</div>`;
     $('b-g'+i).textContent='Gol do '+T[k].n.toLowerCase();$('b-g'+i).disabled=S.fase!=='jogo'});
   $('prox').innerHTML=ultimo?'Último jogo da noite':ic('prox-i','Próximo jogo','margin-right:.6em')+par(S.jogo+1);
-  const abre=S.fase==='abre';$('rodape').hidden=!!JOGOS.length;
+  const abre=S.fase==='abre';$('rodape').hidden=!!JOGOS.length;$('rodape1').hidden=!JOGOS.length;
+  if(JOGOS.length)$('prox1').innerHTML=ic('prox-i','Primeiro jogo','margin-right:.6em')+'Primeiro jogo: '+par(0);
   if(abre){$('times').innerHTML=!JOGOS.length?`<div class="espera"><p>${Object.keys(T).map((k,i)=>ic('colete','',`color:${T[k].c};animation-delay:${i*.25}s`)).join('')}</p><span>Aguardando<br>sorteio</span></div>`:Object.keys(S.noite.times).map(k=>T[k]).map((t,i)=>`<div style="background-color:${t.c};color:${t.t};animation-delay:${200+i*110}ms"><span class="nome">${t.n}</span><span class="esc">${t.j.map(n=>esc(corta(n,16))).join(', ')}</span></div>`).join('')}
   if(fim){
     const n=S.jogo+1,antes=tabela(n-1).map(o=>o.k);
