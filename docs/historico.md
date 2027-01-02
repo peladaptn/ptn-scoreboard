@@ -96,6 +96,10 @@
 - A primeira versão redesenhava a tela inteira a cada quadro e engasgava em TV com 4 núcleos A55. A segunda, com umas 100 camadas de CSS e um modo leve, dava 31 FPS na TCL: o peso era administrar as camadas, não pintar. A atual é uma camada só, em WebGL, com o visual completo e sem modo leve. Tudo é preparado e ensaiado durante a espera, e a tela dos times é montada com o escudo parado.
 - Testadas e não escolhidas: câmera saindo das listras, janelas das torres acendendo, bola, troféu e versões em 3D.
 
+**Comemoração de gol leve (02/01/2027)**
+- Às vezes engasgava na TV ao começar. Três causas no mesmo instante: o placar inteiro era refeito junto, a abertura usava `clip-path`, que repinta a cada quadro, e as comemorações eram SVG redesenhado sem parar.
+- Agora ondas, estrelas, raios e fogo são poucas imagens prontas, montadas no começo do jogo, e só transform e opacity mudam. A comemoração é montada parada, começa três quadros depois, e o placar novo entra por baixo, já coberto. O visual é o mesmo. A tela do campeão usa as mesmas imagens; o celular em pé ficou como estava.
+
 **Testes**
 - Telão e simulador juntos, em um banco local: noites de 8 e de 16 jogos, pausa, recarga, reenvio e desfazer gol.
 - Regras de acesso: 16 casos, incluindo anônimo, conta fora da lista e dados fora do formato.

@@ -43,7 +43,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .faixa{display:flex;justify-content:space-between;align-items:center;gap:calc(3*var(--u));height:var(--faixa);padding:0 calc(4*var(--u));font-size:calc(4.6*var(--u));line-height:1.15;font-weight:600}
 .lados{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);position:relative}
 .lados{gap:calc(1*var(--u))}
-.lado,#gol,#linhas tr{background-image:radial-gradient(circle at center,rgb(13 14 17/.13) 28%,transparent 30%);background-size:calc(1.7*var(--u)) calc(1.7*var(--u))}
+.lado,#gol .pts,#linhas tr{background-image:radial-gradient(circle at center,rgb(13 14 17/.13) 28%,transparent 30%);background-size:calc(1.7*var(--u)) calc(1.7*var(--u))}
 .lado{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:calc(4*var(--u));padding:calc(2*var(--u)) calc(4*var(--u));text-align:right}
 #l1{grid-template-columns:auto minmax(0,1fr);text-align:left}#l1 .num{order:-1}
 .nome{font:400 calc(6.9*var(--u))/1.1 Bungee,"Arial Black",sans-serif;white-space:nowrap}
@@ -74,7 +74,15 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .prox{--linha:var(--navy)}
 #rel{grid-area:1/1}#jogo .lados{grid-area:2/1}#jogo .prox{grid-area:3/1}
 #gol{grid-row:2/4;grid-column:1;z-index:3;display:grid;align-content:center;justify-items:center;text-align:center;overflow:hidden}
-#gol.on{animation:abre .3s cubic-bezier(.2,.9,.3,1)}@keyframes abre{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+/* Comemoração feita para TV fraca: só transform e opacity mudam, e as imagens ficam prontas antes. Nada de clip-path nem SVG animado aqui */
+#gol .pano,#gol .pts{position:absolute;inset:0}#gol .pano{animation:pano .3s cubic-bezier(.2,.9,.3,1) both}@keyframes pano{from{transform:scaleX(0)}}
+#gol .pts,#gol .fxt,#gol>span{animation:vem .22s .1s ease-out both}@keyframes vem{from{opacity:0}}
+#gol:not(.on) *{animation-play-state:paused!important}#gol:not(.on) .quem{opacity:.01}
+.fxt{position:absolute;inset:0;overflow:hidden;pointer-events:none}.fxt canvas{position:absolute;will-change:transform}
+.fxt .on1{animation:ondat 3s linear infinite}.fxt .on2{animation:ondat 5s linear infinite reverse}@keyframes ondat{to{transform:translateX(var(--d))}}
+.fxt .gira{animation:gira 14s linear infinite}.fxt .pisca{will-change:opacity;animation:piscat 1.1s ease-in-out infinite alternate}@keyframes piscat{from{opacity:.36}}
+.fxt .fogo{transform-origin:0 100%;animation:fogo .7s ease-in-out infinite alternate}
+@keyframes abre{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
 .quem{display:flex;align-items:center;gap:calc(5*var(--u))}.quem .ic{height:calc(25*var(--u));margin:0;animation:rola .8s cubic-bezier(.15,.8,.3,1)}
 @keyframes rola{from{transform:translateX(-90cqw) rotate(-720deg)}}
 #gol span .ic{height:1.7em;margin-right:.4em;vertical-align:-.45em}
@@ -104,7 +112,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 #tabela,#artil,#campeao{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 /* Fim da noite: campeão com a comemoração do time e, embaixo, os líderes de gols e de assistências */
 #campeao{grid-template-rows:minmax(0,1fr) auto;gap:calc(1*var(--u))}
-#camp{display:flex;gap:calc(1*var(--u));min-height:0}.cp{flex:1 1 0;min-width:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:calc(6*var(--u));padding:0 calc(4*var(--u))}.cp>*:not(.fx){position:relative}
+#camp{display:flex;gap:calc(1*var(--u));min-height:0}.cp{flex:1 1 0;min-width:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:calc(6*var(--u));padding:0 calc(4*var(--u))}.cp>*:not(.fxt){position:relative}
 /* Empate em tudo: um campeão ao lado do outro */
 .dois .cp{flex-direction:column;gap:calc(1.5*var(--u));text-align:center}#camp.dois .cp>.ic{height:calc(21*var(--u))}#camp.dois strong{font-size:calc(8.5*var(--u))}#camp.mais .cp{padding:0 calc(1.5*var(--u))}#camp.mais strong{font-size:calc(4.6*var(--u))}#camp.mais p{font-size:calc(4*var(--u))}#camp.dois p{font-size:calc(5*var(--u))}.dois .cp>div{max-width:100%}
 #camp .cp>.ic{flex:none;height:calc(40*var(--u));margin:0;animation:chega .7s .5s cubic-bezier(.2,1.3,.4,1) backwards}
@@ -141,7 +149,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 @keyframes varre{to{transform:translateX(140%) skewX(-18deg)}}
 @media (prefers-reduced-motion:reduce){#varre{display:none}}
 .esc{font-size:calc(5*var(--u));line-height:1.2;font-weight:600}
-.fx{position:absolute;inset:0;width:100%;height:100%}#gol>*:not(.fx){position:relative}
+.fx{position:absolute;inset:0;width:100%;height:100%}#gol>.quem,#gol>span{position:relative}
 .fx .on1{animation:onda 3s linear infinite}.fx .on2{animation:onda 5s linear infinite reverse}@keyframes onda{to{transform:translateX(-40px)}}
 .fx .gira{transform-origin:80px 22px;animation:gira 14s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 .fx .pisca{animation:pisca 1.1s ease-in-out infinite alternate}@keyframes pisca{from{opacity:.25}}
@@ -344,6 +352,23 @@ const FX={
  ae:()=>'<path fill="#fff" opacity=".22" d="M146 5a16 16 0 1 0 9 25 13 13 0 0 1-9-25Z"/>'+Array.from({length:26},(_,i)=>`<circle class="pisca" style="animation-delay:${-i*.37}s" fill="#fff" opacity=".7" cx="${(i*47+9)%160}" cy="${(i*17+4)%42}" r="${.35+i%3*.25}"/>`).join(''),
  am:()=>`<g class="gira" fill="#fff" opacity=".38">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 80 22)" d="M80 22 68-90H92Z"/>`).join('')}</g>`,
  vm:()=>Array.from({length:15},(_,i)=>`<path class="fogo" style="animation-delay:${-i*.23}s" fill="${i%2?'#ff8a1f':'#ff5a1f'}" opacity=".5" d="M${i*11-4} 46c-3-9 3-12 4-${20+i*7%11} 6 6 11 12 8 ${20+i*7%11}Z"/>`).join('')};
+// As mesmas comemorações em poucas imagens prontas, que a placa de vídeo só desloca, gira ou apaga. Usadas na TV; o celular em pé usa as de cima
+const PRONTAS={};
+function camadas(k,w,h){const id=k+w+'x'+h;if(PRONTAS[id])return PRONTAS[id];
+  const e=document.createElement('div');e.className='fxt';e.setAttribute('aria-hidden','true');if(!w||!h)return e;
+  // Mesmo enquadramento do SVG: 160 x 44 cobrindo a área, no centro
+  const s=Math.max(w/160,h/44),ox=(w-160*s)/2,oy=(h-44*s)/2,x0=-ox/s,x1=x0+w/s,y0=-oy/s,y1=y0+h/s,px=s*Math.min(devicePixelRatio||1,1280/w);
+  const img=(x,y,l,a,cl,des,at='',esc=px)=>{const c=document.createElement('canvas');c.width=Math.ceil(l*esc);c.height=Math.ceil(a*esc);const g=c.getContext('2d');g.scale(c.width/l,c.height/a);g.translate(-x,-y);des(g);
+    c.className=cl;c.style.cssText=`left:${(x-x0)*s}px;top:${(y-y0)*s}px;width:${l*s}px;height:${a*s}px;${at}`;e.append(c)};
+  if(k==='ac')for(const[y,c,o]of[[22,'on2',.18],[30,'on1',.24],[37,'on2',.3]])img(x0,y-4,x1-x0+40,y1-y+4,c,g=>{g.fillStyle=`rgba(255,255,255,${o})`;g.fill(new Path2D(`M-40 ${y}${'q10 -7 20 0t20 0'.repeat(7)}V90H-40Z`))},`--d:${-40*s}px`);
+  if(k==='ae')for(let q=0;q<4;q++)img(x0,y0,x1-x0,y1-y0,q?'pisca':'',g=>{if(!q){g.fillStyle='rgba(255,255,255,.22)';g.fill(new Path2D('M146 5a16 16 0 1 0 9 25 13 13 0 0 1-9-25Z'));return}
+    g.fillStyle='rgba(255,255,255,.7)';for(let i=q-1;i<26;i+=3){g.beginPath();g.arc((i*47+9)%160,(i*17+4)%42,.35+i%3*.25+(q-2)*.08,0,7);g.fill()}},q?`animation-delay:${-q*.73}s`:'');
+  if(k==='am')img(80-113,22-113,226,226,'gira',g=>{g.fillStyle='rgba(255,255,255,.38)';for(let i=0;i<12;i++){g.save();g.translate(80,22);g.rotate(i*Math.PI/6);g.fill(new Path2D('M0 0-12-112H12Z'));g.restore()}},'',1100/226);
+  if(k==='vm')for(let q=0;q<4;q++)img(x0,y0,x1-x0,44-y0,'fogo',g=>{for(let i=q;i<15;i+=4){g.fillStyle=i%2?'rgba(255,138,31,.5)':'rgba(255,90,31,.5)';g.fill(new Path2D(`M${i*11-4} 46c-3-9 3-12 4-${20+i*7%11} 6 6 11 12 8 ${20+i*7%11}Z`))}},`animation-delay:${-q*.37}s`);
+  return PRONTAS[id]=e}
+// Com o jogo na tela, as comemorações dos dois times já ficam prontas
+let prep;const areaGol=()=>{const a=$('tv').getBoundingClientRect(),b=$('l0').getBoundingClientRect();return[Math.round(a.width),Math.round(a.bottom-b.top)]};
+const adiantaGol=()=>{clearTimeout(prep);if(cel||S.fase!=='jogo'||!JOGOS[S.jogo])return;prep=setTimeout(()=>{if(S.fase!=='jogo'||cel)return;const[w,h]=areaGol();if(w&&h)JOGOS[S.jogo].slice(0,2).forEach((k,i)=>setTimeout(()=>camadas(k,w,h),i*150))},1500)};
 let vez=0,tv,prazo=0;const TROCA=10000;
 // Campeão: o que o outro app informar, e isso encerra a noite em qualquer jogo. Sem ele, só depois do último jogo: quem venceu a final (jogo que não conta na tabela) ou o líder da tabela. Empate em todos os critérios: todos os empatados são campeões; final empatada: ninguém
 function campeoes(){const n=JOGOS.length,J=JOGOS[n-1];if(S.fase==='fim'&&S.campeao)return[S.campeao];if(S.fase!=='fim'||S.jogo!==n-1||!J)return[];
@@ -357,8 +382,8 @@ function mostra(){const f=S.fase==='fim',l=telas();vez%=l.length;const q=l[vez];
   if(f&&q==='c')fimDaNoite(campeoes());else if(f&&q!=='t')rankingNaTela(q);
   $('b-tro').textContent='Ver '+NOMES[l[(vez+1)%l.length]];$('b-tro').disabled=!f||l.length<2}
 function fimDaNoite(ks){const e=$('camp');e.classList.toggle('dois',ks.length>1);e.classList.toggle('mais',ks.length>2);
-  const h=ks.map(k=>{const t=T[k];return`<div class="cp" style="background-color:${t.c};color:${t.t}"><svg class="fx" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FX[k]()}</svg>${ic('taca')}<div><p>Campeão da noite</p><strong>${t.n}</strong><div class="esc">${todos(k).map(n=>esc(corta(n,16))).join(', ')}</div></div></div>`}).join('');
-  if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}
+  const h=ks.map(k=>{const t=T[k];return`<div class="cp" style="background-color:${t.c};color:${t.t}">${ic('taca')}<div><p>Campeão da noite</p><strong>${t.n}</strong><div class="esc">${todos(k).map(n=>esc(corta(n,16))).join(', ')}</div></div></div>`}).join('');
+  if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;ks.forEach((k,i)=>{const c=e.children[i];c.prepend(camadas(k,c.clientWidth,c.clientHeight))})}
   $('lideres').innerHTML=[['g','bola','Artilheiro'],['a','passe','Líder de assistências']].map(([c,i,l])=>{const o=ranking(c)[0];return o?`<div><div><p>${ic(i)}${l}</p><strong>${coletinho(o)}<span>${esc(o.n)}</span></strong></div><div class="num">${o[c]}</div></div>`:''}).join('');
   $('lideres').hidden=!$('lideres').children.length}
 function rankingNaTela(c){const l=ranking(c);$('artil').setAttribute('aria-label',c==='g'?'Gols da noite':'Assistências da noite');
@@ -468,7 +493,7 @@ function pinta(){
     l.innerHTML=`<div><div class="nome">${T[k].n}</div><div class="gols">${comeca?`<div class="esc">${T[k].j.map(n=>esc(corta(n,16))).join(', ')}</div>`:''}${v.map(x=>`<div class="g">${ic('bola','Gol')}<b class="nm">${esc(x.autor||'Gol contra')}</b>${x.contra&&x.autor?'<span class="ct">(contra)</span>':''}<b class="mi">${Math.floor(x.seg/60)+1}'</b>${x.passe?`${ic('passe','Passe')}<span class="nm ps">${esc(x.passe)}</span>`:''}</div>`).join('')}${g.length>3?`<div class="g"><b class="mais">+${g.length-2} gols</b></div>`:''}</div></div><div class="num${g.length>9?' dd':''}">${g.length}</div>`;
     $('b-g'+i).textContent='Gol do '+T[k].n.toLowerCase();$('b-g'+i).disabled=S.fase!=='jogo'});
   $('prox').innerHTML=ultimo?'Último jogo da noite':ic('prox-i','Próximo jogo','margin-right:.6em')+par(S.jogo+1);
-  const abre=S.fase==='abre';$('abre').classList.toggle('sem',!JOGOS.length);adianta();$('rodape').hidden=!!JOGOS.length;$('rodape1').hidden=!JOGOS.length;
+  adiantaGol();const abre=S.fase==='abre';$('abre').classList.toggle('sem',!JOGOS.length);adianta();$('rodape').hidden=!!JOGOS.length;$('rodape1').hidden=!JOGOS.length;
   if(JOGOS.length)$('prox1').innerHTML=ic('prox-i','Primeiro jogo','margin-right:.6em')+'Primeiro jogo: '+par(0);
   if(abre){$('times').innerHTML=!JOGOS.length?`<div class="espera"><p>${Object.keys(T).map((k,i)=>ic('colete','',`color:${T[k].c};animation-delay:${i*.25}s`)).join('')}</p><span>Aguardando<br>sorteio</span></div>`:Object.keys(S.noite.times).map(k=>T[k]).map((t,i)=>`<div style="background-color:${t.c};color:${t.t};animation-delay:${200+i*110}ms"><span class="nome">${t.n}</span><span class="esc">${t.j.map(n=>esc(corta(n,16))).join(', ')}</span></div>`).join('')}
   if(fim){
@@ -517,12 +542,17 @@ function festaCel(g){const e=$('cgol'),t=T[g.time];clearTimeout(tcg);e.hidden=tr
 function vaiPara(a){aba=a;pintaCel();$('cmeio').scrollTop=0}
 $('cnav').onclick=e=>{const b=e.target.closest('button');if(b){vaiPara(b.dataset.a);$('cnav').querySelector('[aria-current]').focus({preventScroll:true})}};
 $('cbar').onclick=()=>vaiPara('j');
-function festa(g){festaCel(g);const e=$('gol'),t=T[g.time];e.style.backgroundColor=t.c;e.style.color=t.t;
-  const n=[...g.contra?'Gol contra':corta(g.autor,18)];e.innerHTML=`<svg class="fx" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FX[g.time]()}</svg><div class="quem">${ic('bola-g')}<strong style="font-size:calc(${Math.min(22,122/(n.length*.72)).toFixed(1)}*var(--u))">${n.map((c,i)=>`<i style="animation-delay:${i*35}ms">${esc(c)}</i>`).join('')}</strong></div><span>${g.contra?(g.autor?`De ${esc(g.autor)}, a`:'A')+' favor do '+t.n.toLowerCase():g.passe?ic('passe')+'Passe de '+esc(g.passe):'Gol do '+t.n.toLowerCase()}</span>`;
-  e.hidden=false;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(tg);tg=setTimeout(()=>e.hidden=true,4000)}
-const some=()=>{clearTimeout(tg);clearTimeout(tcg);$('gol').hidden=$('cgol').hidden=true};
+function festa(g){festaCel(g);if(cel)return;const e=$('gol'),t=T[g.time];e.style.color=t.t;
+  const n=[...g.contra?'Gol contra':corta(g.autor,18)];e.classList.remove('on');
+  e.innerHTML=`<div class="pano" style="background:${t.c}"></div><div class="pts"></div><div class="quem">${ic('bola-g')}<strong style="font-size:calc(${Math.min(22,122/(n.length*.72)).toFixed(1)}*var(--u))">${n.map((c,i)=>`<i style="animation-delay:${i*35}ms">${esc(c)}</i>`).join('')}</strong></div><span>${g.contra?(g.autor?`De ${esc(g.autor)}, a`:'A')+' favor do '+t.n.toLowerCase():g.passe?ic('passe')+'Passe de '+esc(g.passe):'Gol do '+t.n.toLowerCase()}</span>`;
+  e.children[1].after(camadas(g.time,...areaGol()));e.hidden=false;
+  // Primeiro monta tudo parado e invisível; três quadros depois, com a placa de vídeo pronta, começa a se mover
+  let q=3;const vai=()=>{if(--q)requestAnimationFrame(vai);else e.classList.add('on')};requestAnimationFrame(vai);clearTimeout(tg);tg=setTimeout(()=>e.hidden=true,4050)}
+// O placar novo é montado por baixo, depois que a comemoração já cobriu a tela
+let tp;function golNaTela(g){if(cel){pinta();festa(g);return}festa(g);clearTimeout(tp);tp=setTimeout(pinta,900)}
+const some=()=>{clearTimeout(tp);clearTimeout(tg);clearTimeout(tcg);$('gol').hidden=$('cgol').hidden=true};
 function marca(i){const k=JOGOS[S.jogo][i],js=T[k].j,a=js[Math.random()*js.length|0],o=js.filter(x=>x!==a),p=Math.random()<.7?o[Math.random()*o.length|0]:null;
-  const g={jogo:S.jogo,time:k,autor:a,passe:p,seg:Math.min(DUR-1,Math.floor(gasto()))};S.gols.push(g);pinta();festa(g)}
+  const g={jogo:S.jogo,time:k,autor:a,passe:p,seg:Math.min(DUR-1,Math.floor(gasto()))};S.gols.push(g);golNaTela(g)}
 const para=()=>{S.gasto=gasto();S.inicio=null};
 $('b-ini').onclick=()=>{if(S.inicio)para();else if(gasto()<DUR){if(!S.gasto)apito();S.inicio=agora();tocou=false}pinta()};
 $('b-g0').onclick=()=>marca(0);$('b-g1').onclick=()=>marca(1);
@@ -579,8 +609,9 @@ function recebe(v,primeira){
   if(S.inicio&&S.fase==='jogo'&&!apitou){if(agora()-S.inicio<3000)apito();apitou=true}
   if(festaId&&!S.gols.some(g=>g.id===festaId)){festaId=null;some()}
   if(trocou){const sorteou=!A.noite.jogos.length&&JOGOS.length&&S.fase==='abre';paraVinheta();some();vez=0;if(sorteou&&vinheta()){roda();return}varre();setTimeout(pinta,430);roda();return}
+  const gol=!primeira&&S.fase==='jogo'&&novos.length?novos.at(-1):null;
+  if(gol){festaId=gol.id;golNaTela(gol);return}
   pinta();if(primeira){roda();revela()}
-  if(!primeira&&S.fase==='jogo'&&novos.length){const g=novos.at(-1);festaId=g.id;festa(g)}
 }
 async function vivo(){
   document.body.classList.add('cheia');$('ctl').hidden=true;giro();
