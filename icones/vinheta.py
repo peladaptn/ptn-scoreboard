@@ -18,9 +18,8 @@ assert len(soltas) == 7 and len(letras) == 12 and len(torres) == 5, "o escudo mu
 # As torres ficam da esquerda para a direita
 x0 = lambda t: float(re.match(r"M([\d.]+)", t[0][1]).group(1))
 d = dict(corpo=soltas[:4], listras=soltas[4:], letras=letras, torres=sorted(torres, key=x0))
-js = telao / "vinheta.js"
-t = js.read_text()
-novo, n = re.subn(r"(?m)^const ESCUDO=.*$", lambda m: "const ESCUDO=" + json.dumps(d, separators=(",", ":")) + ";", t)
-assert n == 1
-js.write_text(novo)
-print("vinheta.js atualizado:", len(novo), "bytes")
+for js in (telao / "vinheta.js", telao.parent / "icones/vinheta-quadro.js"):
+    novo, n = re.subn(r"(?m)^const ESCUDO=.*$", lambda m: "const ESCUDO=" + json.dumps(d, separators=(",", ":")) + ";", js.read_text())
+    assert n == 1
+    js.write_text(novo)
+    print(js.name, "atualizado:", len(novo), "bytes")

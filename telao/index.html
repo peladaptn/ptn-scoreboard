@@ -150,6 +150,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 #times .espera{background:none;animation:none;justify-items:center;gap:calc(6*var(--u));font:400 calc(10*var(--u))/1.1 Bungee,"Arial Black",sans-serif;text-align:center}
 .espera p{display:flex;gap:calc(3*var(--u));margin:0}.espera .ic{height:calc(17*var(--u));margin:0;animation:pula 2s ease-in-out infinite}
 @keyframes pula{0%,30%,100%{transform:none}15%{transform:translateY(-22%)}}
+#fps{position:absolute;z-index:9;left:0;top:0;padding:.3em .7em;background:#000;color:#fff;font:700 calc(3.2*var(--u))/1.3 monospace;white-space:pre}
 #aviso{position:absolute;z-index:6;top:calc(2*var(--u));right:calc(2*var(--u));padding:.35em .8em;border-radius:9em;background:#fff;color:var(--navy);border:calc(.5*var(--u)) solid var(--navy);font-size:calc(3.4*var(--u));line-height:1.2;font-weight:700}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -441,14 +442,16 @@ function silvo(a){const t=a.currentTime+.02,D=.85,g=a.createGain(),tr=a.createGa
 let apitou=false;
 function apito(){apitou=true;if(som?.state==='running')try{silvo(som)}catch{}}
 // Vinheta oficial (vinheta.js): a passagem de "Aguardando sorteio" para os times. No celular em pé e com movimento reduzido, não toca
-let vin=null,coberta=true;
+let vin=null,coberta=true,ultima=null;
 const paraVinheta=()=>{const v=vin;vin=null;coberta=true;$('tv').classList.remove('comvin','entra');v?.para()};
 function vinheta(){if(cel||!window.PTNVinheta||matchMedia('(prefers-reduced-motion:reduce)').matches)return false;
   paraVinheta();const tv=$('tv'),V=PTNVinheta;coberta=false;document.querySelector('.marca').classList.add('pronta');
   const v=vin=V.toca(tv,{som,destino:()=>document.querySelector('.marca img'),quando:[[V.COBRE,()=>{coberta=true;tv.classList.add('comvin');pinta()}],
     // Os times entram enquanto o escudo vai para o lugar
     [V.SAI+.12,()=>{const t=$('times');t.style.display='none';void t.offsetWidth;t.style.display='';tv.classList.add('entra')}]]});
-  v.fim.then(()=>{if(vin!==v)return;vin=null;tv.classList.remove('comvin','entra');if(!coberta){coberta=true;pinta()}});return true}
+  ultima=v;v.fim.then(()=>{if(vin!==v)return;vin=null;tv.classList.remove('comvin','entra');if(!coberta){coberta=true;pinta()}});return true}
+// Com a espera na tela, a vinheta já fica pronta: imagens, movimentos e som
+let preparo;const adianta=()=>{clearTimeout(preparo);if(JOGOS.length||cel||vin||!window.PTNVinheta?.prepara)return;preparo=setTimeout(()=>{if(!JOGOS.length&&!cel&&!vin)PTNVinheta.prepara($('tv'))},1200)};
 function pinta(){
   if(!coberta)return; // a tela nova só entra quando a vinheta cobre a antiga
   usa();const J=JOGOS[S.jogo]||[],fim=S.fase==='fim',ultimo=S.jogo===JOGOS.length-1||fim&&!!S.campeao;
@@ -459,7 +462,7 @@ function pinta(){
     l.innerHTML=`<div><div class="nome">${T[k].n}</div><div class="gols">${comeca?`<div class="esc">${T[k].j.map(n=>esc(corta(n,16))).join(', ')}</div>`:''}${v.map(x=>`<div class="g">${ic('bola','Gol')}<b class="nm">${esc(x.autor||'Gol contra')}</b>${x.contra&&x.autor?'<span class="ct">(contra)</span>':''}<b class="mi">${Math.floor(x.seg/60)+1}'</b>${x.passe?`${ic('passe','Passe')}<span class="nm ps">${esc(x.passe)}</span>`:''}</div>`).join('')}${g.length>3?`<div class="g"><b class="mais">+${g.length-2} gols</b></div>`:''}</div></div><div class="num${g.length>9?' dd':''}">${g.length}</div>`;
     $('b-g'+i).textContent='Gol do '+T[k].n.toLowerCase();$('b-g'+i).disabled=S.fase!=='jogo'});
   $('prox').innerHTML=ultimo?'Último jogo da noite':ic('prox-i','Próximo jogo','margin-right:.6em')+par(S.jogo+1);
-  const abre=S.fase==='abre';$('abre').classList.toggle('sem',!JOGOS.length);$('rodape').hidden=!!JOGOS.length;$('rodape1').hidden=!JOGOS.length;
+  const abre=S.fase==='abre';$('abre').classList.toggle('sem',!JOGOS.length);adianta();$('rodape').hidden=!!JOGOS.length;$('rodape1').hidden=!JOGOS.length;
   if(JOGOS.length)$('prox1').innerHTML=ic('prox-i','Primeiro jogo','margin-right:.6em')+'Primeiro jogo: '+par(0);
   if(abre){$('times').innerHTML=!JOGOS.length?`<div class="espera"><p>${Object.keys(T).map((k,i)=>ic('colete','',`color:${T[k].c};animation-delay:${i*.25}s`)).join('')}</p><span>Aguardando<br>sorteio</span></div>`:Object.keys(S.noite.times).map(k=>T[k]).map((t,i)=>`<div style="background-color:${t.c};color:${t.t};animation-delay:${200+i*110}ms"><span class="nome">${t.n}</span><span class="esc">${t.j.map(n=>esc(corta(n,16))).join(', ')}</span></div>`).join('')}
   if(fim){
@@ -535,6 +538,17 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 // Depois de usado em pé, o aparelho é de quem assiste: fica mudo, para a buzina sair só do telão
 const destrava=()=>{if(mudo){som?.suspend();return}try{som??=new(window.AudioContext||window.webkitAudioContext)();som.resume()}catch{}};addEventListener('pointerdown',destrava);addEventListener('keydown',destrava);
 setInterval(relogio,200);pinta();roda();emPe.addEventListener('change',giro);new MutationObserver(giro).observe(document.body,{attributes:true,attributeFilter:['class']});giro();
+// Contador de quadros, para medir na TV: ?fps no endereço, seta para cima 3 vezes seguidas, ou 3 toques no canto superior esquerdo
+// Modo leve da vinheta: liga sozinho; ?leve liga à mão e ?leve=0 desliga
+{const P=new URLSearchParams(location.search);let on=false,n=0,tant=0,laco;
+  const caixa=document.createElement('div');caixa.id='fps';caixa.hidden=true;$('tv').append(caixa);
+  const liga=x=>{on=x;caixa.hidden=!x;cancelAnimationFrame(laco);if(!x)return;let ant=0,q=[],u=performance.now();
+    const passo=t=>{if(!on)return;if(ant)q.push(t-ant);ant=t;if(t-u>500&&q.length){const r=l=>`${Math.min(999,Math.round(1000*l.length/l.reduce((a,b)=>a+b)))} FPS, pior ${Math.round(Math.max(...l))} ms`;
+        caixa.textContent=r(q)+(window.PTNVinheta?.leve?' · leve':' · normal')+(ultima?.quadros.length?`\nVinheta: ${r(ultima.quadros)}`:'');q=[];u=t}laco=requestAnimationFrame(passo)};laco=requestAnimationFrame(passo)};
+  const conta3=()=>{const t=Date.now();n=t-tant<900?n+1:1;tant=t;if(n===3){n=0;liga(!on)}};
+  addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&!e.repeat)conta3()});
+  $('tv').addEventListener('pointerdown',e=>{const r=$('tv').getBoundingClientRect();if(e.clientX-r.left<r.width*.12&&e.clientY-r.top<r.height*.15)conta3()});
+  addEventListener('DOMContentLoaded',()=>{if(P.has('leve')&&window.PTNVinheta)PTNVinheta.leve=P.get('leve')!=='0'});if(P.has('fps'))liga(true)}
 // #tv abre direto em tela cheia e roda uma noite de demonstração sozinha
 let td=[];
 function demo(){td.forEach(clearTimeout);td=[];const c=i=>$(i).click();let t=0;const d=(s,f)=>{t+=s;td.push(setTimeout(f,t*1000))};

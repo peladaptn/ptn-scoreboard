@@ -1,10 +1,10 @@
-"""Exporta a vinheta (telao/vinheta.js) em MP4, com som. Precisa de playwright e ffmpeg.
+"""Exporta a vinheta (icones/vinheta-quadro.js) em MP4, com som. Precisa de playwright e ffmpeg.
 
 Uso: python3 icones/vinheta-video.py SAIDA.mp4 [LARGURA ALTURA]
 """
 import base64, os, pathlib, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
-js = pathlib.Path(__file__).resolve().parent.parent / "telao/vinheta.js"
+js = pathlib.Path(__file__).resolve().parent.parent / "icones/vinheta-quadro.js"
 sai, W, H = sys.argv[1], *(map(int, sys.argv[2:4]) if len(sys.argv) > 3 else (1920, 1080))
 FPS, SEG = 30, 6.3
 with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
