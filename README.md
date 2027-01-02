@@ -70,7 +70,7 @@ Sem configuração em `telao/config.js`, o telão roda a demonstração. Com con
 - `firebase.json` e `.firebaserc`: usados para publicar as regras.
 - `database.rules.json`: quem pode ler e escrever, e o formato aceito.
 - `telao/escudo.svg`: o escudo.
-- `telao/vinheta.js`: a vinheta oficial, com som, em arquivo único para reaproveitar em outros apps. `icones/vinheta.py` atualiza o desenho se o escudo mudar, e `icones/vinheta-video.py` exporta em MP4, a partir de `icones/vinheta-quadro.js`, a versão quadro a quadro.
+- `telao/vinheta.js`: a vinheta oficial, com som, em arquivo único para reaproveitar em outros apps. `icones/vinheta.py` atualiza o desenho se o escudo mudar, e `icones/vinheta-video.py` exporta em MP4.
 - `ptn-scoreboard.html`: demonstração em arquivo único, que abre no modo TV.
 - `teste/`: ambiente de teste, com telão e simulador na mesma página e sem Firebase. `python3 teste/montar.py PASTA_DO_SIMULADOR PASTA_DE_SAIDA` monta a partir do código atual dos dois.
 - `icones/simb.py`: gera os ícones.

@@ -1,7 +1,7 @@
 // Vinheta oficial da Patronato, "Os quatro times": cada cor entra com um golpe, as quatro se chocam e o escudo sai do clarão.
 // Arquivo único, sem dependências. No telão, é a passagem de "Aguardando sorteio" para os times da noite.
 //
-//   PTNVinheta.prepara(caixa);   // opcional, com a tela parada: monta imagens e som e aquece a placa de vídeo
+//   PTNVinheta.prepara(caixa);   // opcional, com a tela parada: monta imagens e som
 //   const v = PTNVinheta.toca(caixa, {som: audioContext, destino: () => imagemDoEscudo, quando: [[PTNVinheta.TROCA, trocaATela]]});
 //   if (v) await v.fim;   // null quando o aparelho não tem WebGL; v.para() corta
 //
@@ -11,7 +11,7 @@
 //
 // Feita para TV box fraca (4 núcleos A55, 2 GB): uma camada só, em WebGL, com um único envio de triângulos por quadro.
 // Muitas camadas de CSS foram testadas e davam 31 FPS na TV, mesmo com pouca coisa na tela.
-// quadro(t) desenha qualquer instante. Para vídeo, ver icones/vinheta-video.py.
+// quadro(caixa, t) desenha qualquer instante: é o que icones/vinheta-video.py usa para exportar em MP4.
 // A linha ESCUDO sai de escudo.svg por icones/vinheta.py. Não editar à mão.
 window.PTNVinheta=(()=>{
 // Tempos, em segundos
@@ -31,6 +31,15 @@ const LX=[[607,52],[657,65],[715,57],[779,56],[840,60],[909,59],[973,65],[1032,5
 const PECAS=[{l:ESCUDO.corpo,r:[556,565,806,952]},{l:[['#fff',ESCUDO.corpo[0][1]]],r:[556,565,806,952]},...[[676,1092,393,398],[879,1092,332,349],[1084,1092,225,239]].map((r,i)=>({l:[ESCUDO.listras[i]],r})),
   ...CAIXAS.map(([x,y,w],i)=>({l:ESCUDO.torres[i],r:[x,y,w,BASE-y]})),...LX.map(([x,w],i)=>({l:[ESCUDO.letras[i]],r:[x,952,w,76]}))];
 const CORPO=0,MOLDE=1,LISTRA=2,TORRE=5,LETRA=10;
+// Fundo do fim: blocos inclinados, no ângulo das listras, que encaixam em volta do escudo. Cada um: posição, cor, lado de onde vem (s) e hora de chegar (a)
+const ENCAIXE=3.42,BLOCOS=(()=>{
+  const F=[...COR,hex('#15203f'),hex('#1a2a55'),hex('#111830')],sorteio=s=>()=>(s=s*16807%2147483647)/2147483647,dois=[];
+  {const l=74,p=86,r=sorteio(58);let ant={};for(let i=-12;i<=3;i++){let y=-400-r()*120;const col=[];while(y<400){const a=[70,120,190,250][r()*4|0],m=Math.max(i*p+l+y*K,i*p+l+(y+a)*K);
+      if(m<-285&&m>-900){const viz=[col.at(-1)?.c,...(ant[i-1]||[]).filter(o=>o.y<y+a&&o.b>y).map(o=>o.c)],ops=(r()<.55?[0,1,2,3]:[4,5,6]).filter(c=>!viz.includes(c)),c=ops[r()*ops.length|0];col.push({c,y,b:y+a,x:i*p,l})}y+=a+12}ant[i]=col}
+    // Colunas vizinhas chegam de lados opostos; em cada uma, a peça da frente trava primeiro
+    for(const i in ant){const s=i%2?-1:1,o=ant[i].filter(q=>q.b>-380&&q.y<380&&q.x+q.l+Math.min(380,q.b)*K>-660);(s<0?o.reverse():o).forEach((q,j)=>{const a=.03*(-3-i)+.055*j;
+      dois.push({...q,s,a,c:F[q.c]},{x:-q.x-q.l,l:q.l,y:-q.b,b:-q.y,s:-s,a:a+.03,c:F[[3,2,1,0,4,5,6][q.c]]})})}}
+  return dois})();
 // Um desenhista de triângulos: tudo entra em uma lista e vai para a placa de uma vez
 const PASSO=8,V=new Float32Array(9000*PASSO);let gl,prog,tela,n=0,mapa,LT=1,ex=1,ey=1,dx=0,dy=0,alfa=1;
 const usa=(sx,sy,x,y)=>{ex=sx;ey=sy;dx=x;dy=y};
@@ -96,8 +105,9 @@ function cena(W,H,t,alvo){
   }
   // Fundo final: a cor da tela dos times, lisa, para não haver troca de cor na saída
   const fundo=1-suave(lim((saida-.35)/.6));if(fechou)tudo(PRETO,fundo);
-  // As cores voltam como traços finos, duas de cada lado
-  if(t>GOLPE-.25){centro();const b=hw*.92,h=hh+20;[[0,-b-23],[1,-b+22],[2,b-52],[3,b-7]].forEach(([i,x],m)=>{const p=freia(parte(t,GOLPE-.22+m*.06,.75));m<2?barra(x,30,-h,-h+2*h*p,COR[i],fundo):barra(x,30,h-2*h*p,h,COR[i],fundo)})}
+  // As cores voltam em peças que deslizam, encaixam em volta do escudo e, na saída, recuam pelo mesmo caminho
+  if(t>ENCAIXE){centro();const vao=parte(t,SAI,.5);for(const k of BLOCOS){const p=freia(parte(t,ENCAIXE+k.a,.5),5),v=p<1?1-p:vao?parte(vao,(.55-k.a)*.5,.7)**3:0;if(v>=1||!p)continue;
+    const m=k.s*v*820;barra(k.x,k.l,k.y+m,k.b+m,k.c)}}
   // Escudo: sai do clarão em branco, grande, e assenta
   const e=parte(t,NASCE,.5);if(!e)return;
   const sF=Math.min(H*.8/ALT,W*.8/806);let s=sF*(e<1?.2+.96*volta(Math.min(1,e*1.25)):1.16),x=W/2+tx*u*.6,y=H/2+ty*u*.6;
@@ -112,7 +122,7 @@ function cena(W,H,t,alvo){
   if(br<1){const a=-180+1540*br;pedaco(MOLDE,br?[a,560,3000,560,3000,1520,a+960*K,1520]:null);if(br>.02)COR.forEach((k,i)=>pedaco(MOLDE,faixa(a-26*(4-i),560,26,1250),k))}
   const b=parte(t,GOLPE,.8);if(b>0&&b<1){const z=suave(b),a=.34*Math.sin(Math.PI*b);pedaco(MOLDE,faixa(-330+z*1330,560,190,1250),BRANCO,a);pedaco(MOLDE,faixa(-90+z*1330,560,50,1250),BRANCO,a)}}
 // Monta a placa de vídeo uma vez: um programa, uma imagem com todas as peças e um vetor de pontos
-let feito='',som0=null,tocando=false;const RES=+new URLSearchParams(location.search).get('res')||0;
+let feito='',tocando=false;const RES=+new URLSearchParams(location.search).get('res')||0;
 function monta(caixa){
   const W=caixa.clientWidth,H=caixa.clientHeight;if(!W||!H)return false;
   // Android e aparelhos de até 4 núcleos desenham em 1280 de largura, e a tela amplia: a distância ninguém vê, e a placa pinta menos da metade
@@ -158,18 +168,21 @@ function agenda(a,t0,saida=a.destination){
   [293.66,440,587.33].forEach((h,i)=>sinoDe(h,TORRES[i]+.04,.9,.24));
   for(let i=0;i<12;i++)if(i!==9)sopro(LETRAS+.03+i*.035,.045,3200+i*120,2600,.13,.1);
   sopro(GOLPE-.3,.32,400,3200,.3,.9);bumbo(GOLPE,1);sopro(GOLPE,.9,3800,700,.22,.05);
+  // As peças travando em volta do escudo
+  for(let i=0;i<9;i++){const t=ENCAIXE+.2+i*.085;sopro(t,.05,2600+(i%3)*500,1100,.3,.08);nota([196,147,220][i%3],t,.09,.14)}
   const f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.setValueAtTime(500,t0+GOLPE);f.frequency.linearRampToValueAtTime(2600,t0+GOLPE+.35);f.frequency.exponentialRampToValueAtTime(400,t0+DURACAO+.4);
   g.gain.setValueAtTime(0,t0+GOLPE);g.gain.linearRampToValueAtTime(.085,t0+GOLPE+.05);g.gain.setValueAtTime(.085,t0+GOLPE+.9);g.gain.linearRampToValueAtTime(0,t0+DURACAO+.4);f.connect(g).connect(m);
   for(const h of[146.83,220,293.66,369.99,440])for(const d of[-5,5]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=h;o.detune.value=d;o.connect(f);o.start(t0+GOLPE);o.stop(t0+DURACAO+.45)}
   sinoDe(739.99,GOLPE,1.9,.26);sinoDe(587.33,GOLPE,1.9,.16);
   return()=>{m.gain.setTargetAtTime(0,a.currentTime,.06);setTimeout(()=>m.disconnect(),500)}}
 // O som é montado uma vez, fora da hora, e vira uma gravação só
+let somPronto=null;
 function preparaSom(){if(somPronto||!window.OfflineAudioContext)return;try{const a=new OfflineAudioContext(1,44100*6.4,44100);agenda(a,0);somPronto=a.startRendering().then(b=>somPronto=b,()=>somPronto=null)}catch{}}
 function tocaSom(som){if(!(window.AudioBuffer&&somPronto instanceof AudioBuffer))return agenda(som,som.currentTime+.03);
   const n=som.createBufferSource(),g=som.createGain();n.buffer=somPronto;n.connect(g).connect(som.destination);n.start(som.currentTime+.03);return()=>{g.gain.setTargetAtTime(0,som.currentTime,.06);setTimeout(()=>g.disconnect(),500)}}
-// Ensaio com a tela parada: compila, envia as imagens e passa a vinheta inteira escondida, aos poucos, para nada acontecer pela primeira vez no ar
-let ensaio=0;
-function prepara(caixa){preparaSom();if(tocando||!monta(caixa))return;if(ensaio)return;let t=0;const um=()=>{if(tocando||gl.isContextLost()){ensaio=-1;return}pinta(t,{x:tela.width*.2,y:tela.height*.45,h:tela.height*.7});t+=.06;if(t<DURACAO)ensaio=setTimeout(um,24);else{gl.clear(gl.COLOR_BUFFER_BIT);ensaio=-1}};ensaio=setTimeout(um,50)}
+// Com a tela parada: compila, envia as imagens e grava o som. Um quadro só para aquecer; passar a vinheta inteira escondida entupia a placa e travava a largada
+let aquecida=false;
+function prepara(caixa){preparaSom();if(tocando||!monta(caixa)||aquecida)return;aquecida=true;pinta(3.1);gl.clear(gl.COLOR_BUFFER_BIT)}
 function toca(caixa,{som,destino,quando=[]}={}){
   if(tocando||!monta(caixa))return null;tocando=true;const fila=[...quando].sort((a,b)=>a[0]-b[0]),quadros=[];let vivo=true,fecha,corta,ini=0,ant=0,alvo;const fim=new Promise(r=>fecha=r);
   const para=()=>{if(!vivo)return;vivo=false;tocando=false;tela.style.visibility='hidden';corta?.();fecha()};
