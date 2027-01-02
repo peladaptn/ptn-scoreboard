@@ -65,6 +65,10 @@
 - O confronto direto entra antes dos gols marcados, para a ordem ser a mesma do app de controle. Com três ou mais times iguais, vale a tabela só dos jogos entre eles.
 - O app encerra o jogo sozinho no zero. Se o sinal chegar até 3 segundos antes do zero do telão, a buzina toca do mesmo jeito.
 
+**Apito no começo do jogo**
+- Um apito de juiz quando o relógio sai pela primeira vez em cada jogo. Voltar de uma pausa, recarregar a página ou sincronizar no meio do jogo não apita.
+- Sinal que chega mais de 3 segundos atrasado também não apita.
+
 **Três ou quatro times**
 - A noite pode ter 3 times, quando vão uns 15 jogadores. O telão mostra só os times que chegam no sinal; a espera do sorteio continua com os quatro coletes.
 - A campanha mostra os 5 últimos jogos de cada time. Com 3 times, cada um joga mais, e a lista inteira quebrava a linha da tabela.

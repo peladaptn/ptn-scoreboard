@@ -321,6 +321,16 @@ function toca(a){const t=a.currentTime+.02,f=a.createBiquadFilter(),g=a.createGa
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.04);g.gain.setValueAtTime(.3,t+1.8);g.gain.linearRampToValueAtTime(0,t+2);
   for(const h of[311,313,370,466,468]){const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(h*.94,t);o.frequency.linearRampToValueAtTime(h,t+.09);o.connect(f);o.start(t);o.stop(t+2.05)}}
 function buzina(){if(som?.state==='running')try{toca(som)}catch{}}
+// Apito de juiz no começo do jogo: três notas agudas quase iguais, tremidas pela bolinha, com um sopro por baixo
+function silvo(a){const t=a.currentTime+.02,D=.85,g=a.createGain(),tr=a.createGain(),l=a.createOscillator(),lg=a.createGain(),c=a.createDynamicsCompressor();
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.setValueAtTime(.5,t+D-.08);g.gain.linearRampToValueAtTime(0,t+D);
+  tr.gain.value=.65;l.frequency.value=38;lg.gain.value=.35;l.connect(lg).connect(tr.gain);l.start(t);l.stop(t+D);tr.connect(g).connect(c).connect(a.destination);
+  for(const[h,v]of[[2750,.5],[2910,.45],[3080,.3]]){const o=a.createOscillator(),og=a.createGain();o.type='triangle';og.gain.value=v;o.frequency.setValueAtTime(h*.88,t);o.frequency.linearRampToValueAtTime(h,t+.05);o.frequency.setValueAtTime(h,t+D-.08);o.frequency.linearRampToValueAtTime(h*.92,t+D);o.connect(og).connect(tr);o.start(t);o.stop(t+D)}
+  const b=a.createBuffer(1,a.sampleRate*D|0,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const n=a.createBufferSource(),f=a.createBiquadFilter(),ng=a.createGain();n.buffer=b;f.type='bandpass';f.frequency.value=3000;f.Q.value=2;ng.gain.value=.25;n.connect(f).connect(ng).connect(tr);n.start(t)}
+// Uma vez por jogo: voltar de uma pausa não apita
+let apitou=false;
+function apito(){apitou=true;if(som?.state==='running')try{silvo(som)}catch{}}
 function pinta(){
   usa();const J=JOGOS[S.jogo]||[],fim=S.fase==='fim',ultimo=S.jogo===JOGOS.length-1;
   mostra();const comeca=!S.gasto&&!S.inicio&&!gols(S.jogo).length;
@@ -349,7 +359,7 @@ const some=()=>{clearTimeout(tg);$('gol').hidden=true};
 function marca(i){const k=JOGOS[S.jogo][i],js=T[k].j,a=js[Math.random()*js.length|0],o=js.filter(x=>x!==a),p=Math.random()<.7?o[Math.random()*o.length|0]:null;
   const g={jogo:S.jogo,time:k,autor:a,passe:p,seg:Math.min(DUR-1,Math.floor(gasto()))};S.gols.push(g);pinta();festa(g)}
 const para=()=>{S.gasto=gasto();S.inicio=null};
-$('b-ini').onclick=()=>{if(S.inicio)para();else if(gasto()<DUR){S.inicio=agora();tocou=false}pinta()};
+$('b-ini').onclick=()=>{if(S.inicio)para();else if(gasto()<DUR){if(!S.gasto)apito();S.inicio=agora();tocou=false}pinta()};
 $('b-g0').onclick=()=>marca(0);$('b-g1').onclick=()=>marca(1);
 $('b-desf').onclick=()=>{const i=S.gols.findLastIndex(g=>g.jogo===S.jogo);if(i>=0)S.gols.splice(i,1);some();pinta()};
 $('b-dez').onclick=()=>{S.gasto=DUR-10;if(S.inicio)S.inicio=agora();tocou=false;pinta()};
@@ -387,6 +397,9 @@ function recebe(v,primeira){
   // No zero, a buzina toca uma vez, mesmo se o outro app parar o relógio no mesmo instante; ao abrir ou trocar de tela, não
   if(gasto()<DUR)tocou=false;else if(primeira||trocou)tocou=true;
   if(trocou&&quaseZero)buzina();
+  // Apito só na primeira saída do relógio em cada jogo. Jogo já começado ao abrir, sinal atrasado e sincronização não apitam
+  if(primeira)apitou=!!(S.inicio||S.gasto);else if(trocou)apitou=S.gasto>0;else if(!S.inicio&&!S.gasto)apitou=false;
+  if(S.inicio&&S.fase==='jogo'&&!apitou){if(agora()-S.inicio<3000)apito();apitou=true}
   if(festaId&&!S.gols.some(g=>g.id===festaId)){festaId=null;some()}
   if(trocou){some();vez=0;varre();setTimeout(pinta,430);roda();return}
   pinta();if(primeira)roda();

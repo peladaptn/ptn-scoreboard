@@ -130,6 +130,7 @@ Use quando só o seu app sabe quem ganhou ou que a noite acabou: final decidida 
 - `gasto`: segundos já jogados antes de `inicio`.
 - `inicio`: use sempre `{".sv": "timestamp"}`, que grava a hora do servidor. A hora do aparelho pode estar errada.
 - Não envie um sinal por segundo: o telão conta sozinho.
+- Na primeira saída do relógio em cada jogo, o telão toca um apito. Retomar depois de uma pausa não apita.
 - Nos últimos 10 segundos, o telão toca um "tim" por segundo. Quando o tempo acaba, para em 0:00 e toca a buzina. Mudar de tela continua sendo um sinal seu.
 
 ### Gol

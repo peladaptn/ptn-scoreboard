@@ -49,7 +49,7 @@ Peça o login ao operador na primeira vez que ele abrir o app. Não deixe a senh
 | Chegada | Abre a noite | `aguardarSorteio()` | "Aguardando sorteio", com dia e hora |
 | Sorteio feito | Confirma os times | `prepararNoite(noite)` | Os times e os jogadores |
 | Times em campo | Abre o jogo 1 | `irParaJogo(0)` | Relógio parado, placar 0 a 0, escalação |
-| Bola rolando | Iniciar | `iniciar()` | Relógio verde, contando |
+| Bola rolando | Iniciar | `iniciar()` | Apito no começo do jogo; relógio verde, contando |
 | Parou o jogo | Pausar, depois Iniciar | `pausar()`, `iniciar()` | Relógio cinza, depois verde |
 | Gol | Escolhe autor e passe | `gol(id, g)` | Comemoração do time e placar |
 | Gol contra | No time que ganhou o gol, escolhe quem fez contra | `gol(id, {..., contra: true})` | "Gol contra" nas cores do time que ganhou |
