@@ -538,14 +538,14 @@ function relogioCel(){if(!cel||!JOGOS.length)return;const r=Math.ceil(DUR-gasto(
     e.querySelector('i').style.transform=`scaleX(${f?0:(DUR-gasto())/DUR})`;e.classList.toggle('corre',!f&&!!S.inicio&&r>30);e.classList.toggle('fim',!f&&r<=30&&r>0);e.classList.toggle('zero',!f&&r===0)}
   const q=`Jogo ${S.jogo+1} de ${JOGOS.length}`+(f?'':', '+(r===0?'tempo esgotado':S.inicio?'bola rolando':S.gasto?'parado':'vai começar'));if($('csub').textContent!==q)$('csub').textContent=q}
 function festaCel(g){const e=$('cgol'),t=T[g.time];clearTimeout(tcg);e.hidden=true;if(!cel)return;e.style.cssText=`background-color:${t.c};color:${t.t}`;
-  e.innerHTML=`<svg class="fx" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FX[g.time]()}</svg>${ic('bola-g').replace('"ic"','"ic gb"')}<strong>${g.contra?'Gol contra':esc(g.autor)}</strong><span>${g.contra?'A favor do '+t.n.toLowerCase():g.passe?ic('passe')+'Passe de '+esc(g.passe):'Gol do '+t.n.toLowerCase()}</span>`;
+  e.innerHTML=`<svg class="fx" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FX[g.time]()}</svg>${ic('bola-g').replace('"ic"','"ic gb"')}<strong>${g.contra?'Gol contra':esc(g.autor)}</strong><span>${g.contra?(g.autor?'De '+esc(g.autor):''):g.passe?ic('passe')+'Passe de '+esc(g.passe):'Gol do '+t.n.toLowerCase()}</span>`;
   void e.offsetWidth;e.hidden=false;tcg=setTimeout(()=>e.hidden=true,4000)}
 function vaiPara(a){aba=a;pintaCel();$('cmeio').scrollTop=0}
 $('cnav').onclick=e=>{const b=e.target.closest('button');if(b){vaiPara(b.dataset.a);$('cnav').querySelector('[aria-current]').focus({preventScroll:true})}};
 $('cbar').onclick=()=>vaiPara('j');
 function festa(g){festaCel(g);if(cel)return;const e=$('gol'),t=T[g.time];e.style.color=t.t;
   const n=[...g.contra?'Gol contra':corta(g.autor,18)];e.classList.remove('on');
-  e.innerHTML=`<div class="pano" style="background:${t.c}"></div><div class="pts"></div><div class="quem">${ic('bola-g')}<strong style="font-size:calc(${Math.min(22,122/(n.length*.72)).toFixed(1)}*var(--u))">${n.map((c,i)=>`<i style="animation-delay:${i*35}ms">${esc(c)}</i>`).join('')}</strong></div><span>${g.contra?(g.autor?`De ${esc(g.autor)}, a`:'A')+' favor do '+t.n.toLowerCase():g.passe?ic('passe')+'Passe de '+esc(g.passe):'Gol do '+t.n.toLowerCase()}</span>`;
+  e.innerHTML=`<div class="pano" style="background:${t.c}"></div><div class="pts"></div><div class="quem">${ic('bola-g')}<strong style="font-size:calc(${Math.min(22,122/(n.length*.72)).toFixed(1)}*var(--u))">${n.map((c,i)=>`<i style="animation-delay:${i*35}ms">${esc(c)}</i>`).join('')}</strong></div><span>${g.contra?(g.autor?'De '+esc(g.autor):''):g.passe?ic('passe')+'Passe de '+esc(g.passe):'Gol do '+t.n.toLowerCase()}</span>`;
   e.children[1].after(camadas(g.time,...areaGol()));e.hidden=false;
   // Primeiro monta tudo parado e invisível; três quadros depois, com a placa de vídeo pronta, começa a se mover
   let q=3;const vai=()=>{if(--q)requestAnimationFrame(vai);else e.classList.add('on')};requestAnimationFrame(vai);clearTimeout(tg);tg=setTimeout(()=>e.hidden=true,4050)}
