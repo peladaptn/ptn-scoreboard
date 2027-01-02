@@ -84,6 +84,11 @@
 - Enquanto o placar não chega, aparece um esqueleto no formato do jogo, só se a espera passar de 0,3 segundo. Sem resposta em 4 segundos, entra o último placar guardado no aparelho.
 - A troca de telas e as abas não têm carregamento, porque os dados já estão no aparelho.
 
+**Telão igual à Prancheta (02/01/2027)**
+- O app de controle é quem manda. Artilharia e assistências somam por pessoa, com o colete do time atual; antes, quem trocava de time aparecia em duas linhas.
+- `sairam`, em cada time, diz quem já saiu: fora da escalação, dentro do ranking e do campeão. Goleiro de rodízio aparece sem colete.
+- Times iguais em tudo ficam na mesma ordem nos dois. Na tabela, V (vitórias) no lugar de J (jogos), porque vitória é o primeiro desempate.
+
 **Testes**
 - Telão e simulador juntos, em um banco local: noites de 8 e de 16 jogos, pausa, recarga, reenvio e desfazer gol.
 - Regras de acesso: 16 casos, incluindo anônimo, conta fora da lista e dados fora do formato.

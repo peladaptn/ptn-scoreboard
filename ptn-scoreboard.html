@@ -157,7 +157,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
     <div class="faixa prox" id="rodape1" hidden><span id="prox1"></span></div>
   </section>
   <section class="tela" id="tabela" aria-label="Tabela" hidden>
-    <table><thead><tr><th colspan="3">Time<th>P<th>J<th>SG<th><svg class="ic" viewBox="0 0 48 48" role="img" aria-label="Gols marcados" style="margin:0;height:1.4em"><use href="#bola"/></svg><th>Campanha</tr></thead><tbody id="linhas"></tbody></table>
+    <table><thead><tr><th colspan="3">Time<th>P<th>V<th>SG<th><svg class="ic" viewBox="0 0 48 48" role="img" aria-label="Gols marcados" style="margin:0;height:1.4em"><use href="#bola"/></svg><th>Campanha</tr></thead><tbody id="linhas"></tbody></table>
     <div class="faixa prox"><span id="prox2"></span></div>
   </section>
   <section class="tela" id="artil" hidden>
@@ -213,9 +213,11 @@ const lista=x=>Object.values(x||{}).filter(v=>v!=null),num=(x,d)=>Number.isFinit
 function normaliza(v){
   const n=v?.noite||{},times={};
   const jogos=lista(n.jogos).filter(j=>T[j.a]&&T[j.b]&&j.a!==j.b).map(j=>[j.a,j.b,j.tabela!==false]);
-  for(const k in T)if(n.times?.[k]||jogos.some(j=>j[0]===k||j[1]===k))times[k]=lista(n.times?.[k]?.jogadores).map(String);
+  // A mesma ordem da Prancheta: é ela que decide a posição de quem empata em tudo
+  const sairam={};
+  for(const k of['am','ac','ae','vm'])if(n.times?.[k]||jogos.some(j=>j[0]===k||j[1]===k)){times[k]=lista(n.times?.[k]?.jogadores).map(String);sairam[k]=lista(n.times?.[k]?.sairam).map(String)}
   const f=v?.tela?.fase,ok=jogos.length&&['abre','jogo','fim'].includes(f);
-  return{noite:{id:n.id,duracao:num(n.duracao,360),vitoria:n.pontos?.vitoria,empate:n.pontos?.empate,times,jogos},
+  return{noite:{id:n.id,duracao:num(n.duracao,360),vitoria:n.pontos?.vitoria,empate:n.pontos?.empate,times,sairam,jogos},
     fase:ok?f:'abre',jogo:Math.max(0,Math.min(jogos.length-1,Math.floor(num(v?.tela?.jogo,0)))),
     inicio:num(v?.relogio?.inicio,null),gasto:Math.max(0,num(v?.relogio?.gasto,0)),
     gols:Object.entries(v?.gols||{}).filter(([,g])=>g&&T[g.time]).map(([id,g])=>({id,jogo:g.jogo,time:g.time,autor:String(g.autor??'?'),passe:g.passe?String(g.passe):null,seg:num(g.seg,0)})).sort((a,b)=>a.jogo-b.jogo||a.seg-b.seg||(a.id<b.id?-1:1))};
@@ -231,9 +233,15 @@ let som,tocou=false,ultTim=0,tg;
 const gasto=()=>Math.min(DUR,S.gasto+(S.inicio?Math.max(0,agora()-S.inicio)/1000:0));
 const gols=(j,t)=>S.gols.filter(g=>g.jogo===j&&(!t||g.time===t));
 const forma=(k,n)=>JOGOS.slice(0,n).flatMap(([a,b,vale],i)=>{if(vale===false||k!==a&&k!==b)return[];const f=gols(i,k).length,c=gols(i,k===a?b:a).length;return[f>c?'V':f===c?'E':'D']});
+// Todos os jogadores do time na noite, com quem já saiu. A Prancheta manda quem saiu à parte
+const todos=k=>[...S.noite.times[k]||[],...S.noite.sairam?.[k]||[]].filter(n=>n!=="—");
+// Time em que a pessoa está agora. Goleiro de rodízio não tem time, e fica sem colete
+const timeDe=n=>Object.keys(S.noite.times).find(k=>todos(k).includes(n));
+const coletinho=o=>o.t?ic('colete',T[o.t].n,`color:${T[o.t].c}`):ic('colete','','visibility:hidden');
+// Uma linha por pessoa, mesmo que ela tenha feito gol por dois times
 // Ordem de um ranking ('g' gols, 'a' assistências). Empate: quem tem mais no outro ranking; depois, quem chegou primeiro ao número
-const ranking=c=>{const d=c==='g'?'a':'g',m={},o=(t,n)=>m[t+n]??={t,n,g:0,a:0,ug:0,ua:0};
-  S.gols.forEach((g,i)=>{const x=o(g.time,g.autor);x.g++;x.ug=i;if(g.passe){const y=o(g.time,g.passe);y.a++;y.ua=i}});
+const ranking=c=>{const d=c==='g'?'a':'g',m={},o=n=>m['_'+n]??={t:timeDe(n),n,g:0,a:0,ug:0,ua:0};
+  S.gols.forEach((g,i)=>{const x=o(g.autor);x.g++;x.ug=i;if(g.passe){const y=o(g.passe);y.a++;y.ua=i}});
   return Object.values(m).filter(x=>x[c]).sort((a,b)=>b[c]-a[c]||b[d]-a[d]||a['u'+c]-b['u'+c]).slice(0,5)};
 const SETA={1:['sobe','Subiu'],'-1':['desce','Desceu'],0:['igual','Manteve']};
 // Cada time comemora do seu jeito
@@ -253,7 +261,7 @@ function mostra(){const f=S.fase==='fim',l=telas();vez%=l.length;const q=l[vez];
   $('b-tro').textContent='Ver '+NOMES[l[(vez+1)%l.length]];$('b-tro').disabled=!f||l.length<2}
 function rankingNaTela(c){const l=ranking(c);$('artil').setAttribute('aria-label',c==='g'?'Gols da noite':'Assistências da noite');
   $('oque').innerHTML=c==='g'?ic('bola')+'Gols':ic('passe')+'Assistências';
-  $('linhas2').innerHTML=Array.from({length:5},(_,i)=>{const o=l[i];return`<tr style="animation-delay:${i*90}ms">${o?`<td>${i+1}<td class="t"><span class="cx">${ic('colete',T[o.t].n,`color:${T[o.t].c}`)}${esc(o.n)}</span><td class="p">${o[c]}`:'<td>&nbsp;<td><td>'}</tr>`}).join('')}
+  $('linhas2').innerHTML=Array.from({length:5},(_,i)=>{const o=l[i];return`<tr style="animation-delay:${i*90}ms">${o?`<td>${i+1}<td class="t"><span class="cx">${coletinho(o)}${esc(o.n)}</span><td class="p">${o[c]}`:'<td>&nbsp;<td><td>'}</tr>`}).join('')}
 function roda(){clearInterval(tv);preso=null;prazo=Date.now()+TROCA;conta();if(S.fase==='fim')tv=setInterval(()=>{if(resta()<=0)avanca();else conta()},200)}
 // Vai para a próxima tela e recomeça a contagem: no fim do tempo, no clique ou no OK do controle
 function avanca(){vez++;mostra();roda()}
@@ -345,7 +353,7 @@ function pinta(){
   if(abre){$('times').innerHTML=!JOGOS.length?`<div class="espera"><p>${Object.keys(T).map((k,i)=>ic('colete','',`color:${T[k].c};animation-delay:${i*.25}s`)).join('')}</p><span>Aguardando<br>sorteio</span></div>`:Object.keys(S.noite.times).map(k=>T[k]).map((t,i)=>`<div style="background-color:${t.c};color:${t.t};animation-delay:${200+i*110}ms"><span class="nome">${t.n}</span><span class="esc">${t.j.map(n=>esc(corta(n,16))).join(', ')}</span></div>`).join('')}
   if(fim){
     const n=S.jogo+1,antes=tabela(n-1).map(o=>o.k);
-    $('linhas').innerHTML=tabela(n).map((o,i)=>`<tr style="background-color:${T[o.k].c};color:${T[o.k].t};animation-delay:${i*90}ms"><td>${i+1}<td class="sobe">${n>1?ic(...SETA[Math.sign(antes.indexOf(o.k)-i)]):''}<td class="t">${ultimo&&!i&&J[2]!==false?ic('taca','Campeão'):''}${T[o.k].n}<td class="p">${o.p}<td>${o.j}<td>${o.gp-o.gc>0?'+':''}${o.gp-o.gc}<td>${o.gp}<td>${forma(o.k,n).map(f=>`<span class="f ${f}">${f}</span>`).join('')}</tr>`).join('');
+    $('linhas').innerHTML=tabela(n).map((o,i)=>`<tr style="background-color:${T[o.k].c};color:${T[o.k].t};animation-delay:${i*90}ms"><td>${i+1}<td class="sobe">${n>1?ic(...SETA[Math.sign(antes.indexOf(o.k)-i)]):''}<td class="t">${ultimo&&!i&&J[2]!==false?ic('taca','Campeão'):''}${T[o.k].n}<td class="p">${o.p}<td>${o.v}<td>${o.gp-o.gc>0?'+':''}${o.gp-o.gc}<td>${o.gp}<td>${forma(o.k,n).map(f=>`<span class="f ${f}">${f}</span>`).join('')}</tr>`).join('');
     $('prox2').innerHTML=$('prox3').innerHTML=ultimo?'Fim da noite':ic('prox-i','Próximo jogo','margin-right:.6em')+par(S.jogo+1)}
   $('b-ini').textContent=S.inicio?'Pausar':'Iniciar';$('b-ini').disabled=$('b-dez').disabled=S.fase!=='jogo';
   $('b-desf').disabled=S.fase!=='jogo'||!gols(S.jogo).length;
