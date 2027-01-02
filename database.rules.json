@@ -21,6 +21,7 @@
           "$time": {
             ".validate": "$time.matches(/^(ac|ae|am|vm)$/)",
             "jogadores": { "$i": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" } },
+            "sairam": { "$i": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" } },
             "$outro": { ".validate": false }
           }
         },

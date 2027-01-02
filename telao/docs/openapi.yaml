@@ -454,6 +454,10 @@ components:
         jogadores:
           type: array
           items: {$ref: "#/components/schemas/Nome"}
+        sairam:
+          type: array
+          description: Opcional. Quem jogou pelo time e saiu durante a noite. Não aparece na escalação, mas conta no ranking e no campeão.
+          items: {$ref: "#/components/schemas/Nome"}
     Jogo:
       type: object
       additionalProperties: false

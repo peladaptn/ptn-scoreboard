@@ -69,6 +69,7 @@ PUT /placar
 
 - `id`: um valor diferente a cada noite.
 - `times`: envie só os times que vão jogar, 3 ou 4. Com 3, qualquer cor pode ficar de fora, e o telão se ajusta. Os `jogos` só podem usar times enviados aqui.
+- `sairam`: opcional, ao lado de `jogadores` em cada time. Quem jogou pelo time e foi embora ou se machucou. Não aparece na escalação, mas conta no ranking e no campeão.
 - `duracao`: segundos por jogo.
 - `pontos`: opcional. Sem ele, vitória vale 3 e empate vale 1.
 - `jogos`: na ordem em que serão jogados. Pode ter qualquer quantidade e repetir confrontos.
@@ -144,7 +145,7 @@ PUT /placar/gols/ID_DO_GOL
 - `time`: o time que ganha o gol.
 - `passe`: opcional. Sem passe, não envie o campo.
 - `seg`: segundos de jogo no momento do gol.
-- Escreva o nome sempre igual, porque a artilharia soma por time e nome.
+- Escreva o nome sempre igual, porque a artilharia soma por nome. Quem fez gol por dois times aparece em uma linha só, com o colete do time em que está na lista. Quem não está em nenhum time, como goleiro de rodízio, aparece sem colete.
 
 ### Gol contra
 
