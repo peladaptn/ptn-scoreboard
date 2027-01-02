@@ -93,7 +93,7 @@
 - Quando o sorteio chega, as cores dos quatro times entram por cima de "Aguardando sorteio", se chocam, e o escudo sai do clarão e vai para o lugar dele enquanto os times entram. São 5,9 segundos, com som.
 - Só nessa passagem. Refazer o sorteio, recarregar e as outras trocas continuam como antes, e um sinal novo no meio corta a vinheta. Não toca no celular em pé nem com movimento reduzido.
 - "Aguardando sorteio" ficou sem o escudo, com os coletes e o texto maiores, no centro.
-- A primeira versão redesenhava a tela inteira a cada quadro e engasgava em TV com 4 núcleos A55. Agora a GPU só move peças prontas (transform e opacity), montadas durante a espera, e há um modo leve e um contador de quadros.
+- A primeira versão redesenhava a tela inteira a cada quadro e engasgava em TV com 4 núcleos A55. A segunda, com umas 100 camadas de CSS e um modo leve, dava 31 FPS na TCL: o peso era administrar as camadas, não pintar. A atual é uma camada só, em WebGL, com o visual completo e sem modo leve. Tudo é preparado e ensaiado durante a espera, e a tela dos times é montada com o escudo parado.
 - Testadas e não escolhidas: câmera saindo das listras, janelas das torres acendendo, bola, troféu e versões em 3D.
 
 **Testes**

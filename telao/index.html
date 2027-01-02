@@ -123,7 +123,7 @@ body.cheia .tv{position:fixed;inset:0;height:100dvh;max-height:none;aspect-ratio
 .marca{display:grid;align-content:center;justify-items:center;gap:calc(4*var(--u))}
 .marca img{height:calc(76*var(--u));animation:chega .7s cubic-bezier(.2,1.3,.4,1)}@keyframes chega{from{transform:scale(.4);opacity:0}}
 /* Durante a vinheta, o escudo que aparece é o dela, e os times esperam fora da tela até ele ir para o lugar */
-.comvin .marca img,.comvin:not(.entra) #times>div{visibility:hidden}.marca.pronta img{animation:none}
+.comvin .marca img,.tapada #abre{visibility:hidden}.comvin:not(.entra) #times>div{animation-play-state:paused}.marca.pronta img{animation:none}
 /* Na espera não há escudo: ele aparece na vinheta, quando o sorteio chega */
 #abre.sem{grid-template-columns:minmax(0,1fr)}.sem .marca{display:none}.sem #times .espera{font-size:calc(14*var(--u))}.sem .espera .ic{height:calc(23*var(--u))}.sem .espera p{gap:calc(4*var(--u))}
 /* Rodapé com dia e hora, só enquanto o sorteio não chega */
@@ -412,6 +412,7 @@ function digitos(t,bate){const e=$('tempo');
 const fuso=o=>new Intl.DateTimeFormat('pt-BR',{...o,timeZone:'America/Sao_Paulo'}),FD=fuso({weekday:'long',day:'numeric',month:'long'}),FH=fuso({hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function hora(){const d=FD.format(agora()),h=FH.format(agora());if($('hora').textContent!==h){$('hora').textContent=h;$('dia').textContent=d[0].toUpperCase()+d.slice(1)}}
 function relogio(){
+  if(vin)return; // durante a vinheta, nada mais mexe na página
   hora();relogioCel();
   const r=Math.ceil(DUR-gasto());digitos(mmss(r),r<=10);$('fill').style.transform=`scaleX(${(DUR-gasto())/DUR})`;
   const cl=$('rel').classList;cl.toggle('corre',!!S.inicio&&r>30);cl.toggle('fim',r<=30&&r>0);cl.toggle('zero',r===0);
@@ -443,14 +444,19 @@ let apitou=false;
 function apito(){apitou=true;if(som?.state==='running')try{silvo(som)}catch{}}
 // Vinheta oficial (vinheta.js): a passagem de "Aguardando sorteio" para os times. No celular em pé e com movimento reduzido, não toca
 let vin=null,coberta=true,ultima=null;
-const paraVinheta=()=>{const v=vin;vin=null;coberta=true;$('tv').classList.remove('comvin','entra');v?.para()};
+const paraVinheta=()=>{const v=vin;vin=null;coberta=true;$('tv').classList.remove('comvin','entra','tapada');v?.para()};
 function vinheta(){if(cel||!window.PTNVinheta||matchMedia('(prefers-reduced-motion:reduce)').matches)return false;
-  paraVinheta();const tv=$('tv'),V=PTNVinheta;coberta=false;document.querySelector('.marca').classList.add('pronta');
-  const v=vin=V.toca(tv,{som,destino:()=>document.querySelector('.marca img'),quando:[[V.COBRE,()=>{coberta=true;tv.classList.add('comvin');pinta()}],
+  paraVinheta();const tv=$('tv'),V=PTNVinheta,v=V.toca(tv,{som,destino:()=>document.querySelector('.marca img'),quando:[
+    // A tela toda está coberta: o que ficou por baixo para de ser pintado
+    [V.COBRE+.1,()=>tv.classList.add('tapada')],
+    // Com o escudo parado, a tela nova é montada por baixo, e um tranco aqui não aparece
+    [V.TROCA,()=>{coberta=true;tv.classList.add('comvin');tv.classList.remove('tapada');pinta()}],
     // Os times entram enquanto o escudo vai para o lugar
-    [V.SAI+.12,()=>{const t=$('times');t.style.display='none';void t.offsetWidth;t.style.display='';tv.classList.add('entra')}]]});
-  ultima=v;v.fim.then(()=>{if(vin!==v)return;vin=null;tv.classList.remove('comvin','entra');if(!coberta){coberta=true;pinta()}});return true}
-// Com a espera na tela, a vinheta já fica pronta: imagens, movimentos e som
+    [V.SAI+.12,()=>tv.classList.add('entra')]]});
+  if(!v)return false;
+  vin=ultima=v;coberta=false;document.querySelector('.marca').classList.add('pronta');
+  v.fim.then(()=>{if(vin!==v)return;vin=null;tv.classList.remove('comvin','entra','tapada');if(!coberta){coberta=true;pinta()}});return true}
+// Com a espera na tela, a vinheta já fica pronta: imagens, som e um ensaio escondido
 let preparo;const adianta=()=>{clearTimeout(preparo);if(JOGOS.length||cel||vin||!window.PTNVinheta?.prepara)return;preparo=setTimeout(()=>{if(!JOGOS.length&&!cel&&!vin)PTNVinheta.prepara($('tv'))},1200)};
 function pinta(){
   if(!coberta)return; // a tela nova só entra quando a vinheta cobre a antiga
@@ -539,16 +545,15 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 const destrava=()=>{if(mudo){som?.suspend();return}try{som??=new(window.AudioContext||window.webkitAudioContext)();som.resume()}catch{}};addEventListener('pointerdown',destrava);addEventListener('keydown',destrava);
 setInterval(relogio,200);pinta();roda();emPe.addEventListener('change',giro);new MutationObserver(giro).observe(document.body,{attributes:true,attributeFilter:['class']});giro();
 // Contador de quadros, para medir na TV: ?fps no endereço, seta para cima 3 vezes seguidas, ou 3 toques no canto superior esquerdo
-// Modo leve da vinheta: liga sozinho; ?leve liga à mão e ?leve=0 desliga
 {const P=new URLSearchParams(location.search);let on=false,n=0,tant=0,laco;
   const caixa=document.createElement('div');caixa.id='fps';caixa.hidden=true;$('tv').append(caixa);
   const liga=x=>{on=x;caixa.hidden=!x;cancelAnimationFrame(laco);if(!x)return;let ant=0,q=[],u=performance.now();
     const passo=t=>{if(!on)return;if(ant)q.push(t-ant);ant=t;if(t-u>500&&q.length){const r=l=>`${Math.min(999,Math.round(1000*l.length/l.reduce((a,b)=>a+b)))} FPS, pior ${Math.round(Math.max(...l))} ms`;
-        caixa.textContent=r(q)+(window.PTNVinheta?.leve?' · leve':' · normal')+(ultima?.quadros.length?`\nVinheta: ${r(ultima.quadros)}`:'');q=[];u=t}laco=requestAnimationFrame(passo)};laco=requestAnimationFrame(passo)};
+        caixa.textContent=r(q)+(ultima?.quadros.length?`\nVinheta: ${r(ultima.quadros)}`:'');q=[];u=t}laco=requestAnimationFrame(passo)};laco=requestAnimationFrame(passo)};
   const conta3=()=>{const t=Date.now();n=t-tant<900?n+1:1;tant=t;if(n===3){n=0;liga(!on)}};
   addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&!e.repeat)conta3()});
   $('tv').addEventListener('pointerdown',e=>{const r=$('tv').getBoundingClientRect();if(e.clientX-r.left<r.width*.12&&e.clientY-r.top<r.height*.15)conta3()});
-  addEventListener('DOMContentLoaded',()=>{if(P.has('leve')&&window.PTNVinheta)PTNVinheta.leve=P.get('leve')!=='0'});if(P.has('fps'))liga(true)}
+  try{localStorage.removeItem('ptn-leve')}catch{}if(P.has('fps'))liga(true)}
 // #tv abre direto em tela cheia e roda uma noite de demonstração sozinha
 let td=[];
 function demo(){td.forEach(clearTimeout);td=[];const c=i=>$(i).click();let t=0;const d=(s,f)=>{t+=s;td.push(setTimeout(f,t*1000))};
@@ -582,7 +587,7 @@ async function vivo(){
   // Sem resposta do banco em 4 segundos, mostra o último placar guardado e o aviso de conexão
   setTimeout(revela,4000);
   // O navegador só libera som depois de um toque ou tecla; o lembrete não aparece durante o jogo
-  let erro='';const mostraAviso=()=>{const t=erro||(!mudo&&S.fase!=='jogo'&&som?.state!=='running'?'Aperte OK ou toque para ligar o som':'');$('aviso').textContent=t;$('aviso').hidden=!t;$('cfalha').hidden=!erro};
+  let erro='';const mostraAviso=()=>{if(vin)return;const t=erro||(!mudo&&S.fase!=='jogo'&&som?.state!=='running'?'Aperte OK ou toque para ligar o som':'');$('aviso').textContent=t;$('aviso').hidden=!t;$('cfalha').hidden=!erro};
   const aviso=t=>{erro=t||'';mostraAviso()};destrava();setInterval(mostraAviso,500);
   const acorda=()=>{if(!document.hidden&&!cel)navigator.wakeLock?.request('screen').catch(()=>{})};acorda();document.addEventListener('visibilitychange',acorda);
   try{
