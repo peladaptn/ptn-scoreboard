@@ -25,6 +25,14 @@ Tudo está em planos gratuitos. Não é preciso desligar nada entre uma pelada e
 
 Não mude para o plano Blaze do Firebase nem para o Pro da Vercel. Evite mandar o link do telão em grupos grandes durante a pelada, por causa das 100 conexões.
 
+## Erros do telão (Sentry)
+
+Os erros aparecem em https://pelada-ptn.sentry.io, no projeto `ptn-scoreboard`, com a linha do código e a gravação da tela. A configuração fica em `telao/sentry.js`.
+
+- No ar, 10% das visitas enviam desempenho e gravação. Toda visita com erro é gravada.
+- A gravação mostra os textos da tela, inclusive os nomes dos jogadores.
+- Se o Sentry estiver fora do ar, o telão funciona igual.
+
 ## Problemas comuns
 
 | O que aparece | O que verificar |

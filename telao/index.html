@@ -21,6 +21,7 @@ html.vivo{background:#0d0e11}body.cheia .ctl{display:none}body.carrega .tv,body.
 #esq .r{width:58vh;height:28vh}#esq .n{width:30vh;height:5vh}#esq .p{width:14vh;height:18vh}#esq .f{width:46vh;height:4vh}
 @media(orientation:portrait) and (max-width:700px){body.carrega #esq{grid-template:max(25dvh,130px) minmax(0,1fr) 50px 62px/1fr 1fr;gap:4px}#esq .r{width:62vw;height:13dvh}#esq .n{width:32vw;height:20px}#esq .p{width:18vw;height:14dvh}#esq .f{width:60vw;height:18px}#esq .nav{display:flex;justify-content:space-around;align-items:center}#esq .nav i{width:15vw;height:30px}}
 </style>
+<script src="sentry.js"></script>
 <script src="config.js"></script>
 </head>
 <body>
@@ -539,9 +540,9 @@ async function vivo(){
     const[{initializeApp},{getDatabase,ref,onValue}]=await Promise.all([import(U+'firebase-app.js'),import(U+'firebase-database.js')]);
     const db=getDatabase(initializeApp(CFG));let primeira=true,q;
     onValue(ref(db,'.info/serverTimeOffset'),s=>{desvio=s.val()||0});
-    onValue(ref(db,'.info/connected'),s=>{clearTimeout(q);if(s.val())aviso();else q=setTimeout(()=>aviso('Sem conexão'),5000)});
-    onValue(ref(db,'placar'),s=>{recebe(s.val(),primeira);primeira=false},()=>aviso('Sem permissão para ler o placar'));
-  }catch(e){console.error(e);aviso('Sem conexão');setTimeout(()=>location.reload(),15000)}
+    onValue(ref(db,'.info/connected'),s=>{clearTimeout(q);if(s.val()){if(erro)window.relata?.(s=>s.logger.info('Conexão voltou'));aviso()}else q=setTimeout(()=>{aviso('Sem conexão');window.relata?.(s=>s.logger.warn('Sem conexão com o Firebase'))},5000)});
+    onValue(ref(db,'placar'),s=>{recebe(s.val(),primeira);primeira=false},e=>{aviso('Sem permissão para ler o placar');window.relata?.(s=>s.captureException(e))});
+  }catch(e){console.error(e);window.relata?.(s=>s.captureException(e));aviso('Sem conexão');setTimeout(()=>location.reload(),15000)}
 }
 }
 </script>
