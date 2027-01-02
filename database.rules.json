@@ -2,6 +2,9 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "operadores": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
     "placar": {
       ".read": true,
       ".write": "auth != null && root.child('operadores').child(auth.uid).val() === true",
