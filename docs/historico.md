@@ -102,6 +102,10 @@
 - Às vezes engasgava na TV ao começar. Três causas no mesmo instante: o placar inteiro era refeito junto, a abertura usava `clip-path`, que repinta a cada quadro, e as comemorações eram SVG redesenhado sem parar.
 - Agora ondas, estrelas, raios e fogo são poucas imagens prontas, montadas no começo do jogo, e só transform e opacity mudam. A comemoração é montada parada, começa três quadros depois, e o placar novo entra por baixo, já coberto. O visual é o mesmo. A tela do campeão usa as mesmas imagens; o celular em pé ficou como estava.
 
+**Base do design system (02/01/2027)**
+- Cores, letras e medidas vêm de https://github.com/peladaptn/design-system, entre os marcadores `base-patronato` do `<style>`. Para atualizar, `npm run aplicar -- CAMINHO/telao/index.html`, naquele repositório. Não editar o trecho aqui.
+- No celular em pé, abas, espaços e números da tabela ficaram iguais aos da Prancheta. Na TV, só mudou a letra de V, E e D.
+
 **Testes**
 - Telão e simulador juntos, em um banco local: noites de 8 e de 16 jogos, pausa, recarga, reenvio e desfazer gol.
 - Regras de acesso: 16 casos, incluindo anônimo, conta fora da lista e dados fora do formato.
